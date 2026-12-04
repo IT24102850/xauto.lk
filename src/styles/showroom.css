@@ -67,9 +67,8 @@ body.showroom-page {
 
 .header__brand img {
   display: block;
-  width: 148px;
+  width: 173px;
   height: auto;
-  filter: brightness(0) invert(1); /* force the lockup white on dark */
 }
 
 .header__stations { display: flex; gap: 0.35rem; overflow-x: auto; scrollbar-width: none; }

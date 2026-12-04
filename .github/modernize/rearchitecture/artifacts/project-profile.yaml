@@ -1,0 +1,43 @@
+﻿project:
+  scope_path: "."
+  loc: 1642
+  languages: [javascript]
+  git: true
+  structure:
+    src: "Astro pages, TypeScript data and browser-side showroom/configurator scripts, stylesheets"
+    public: "Static public assets"
+    tests: "Node test suite"
+  notes: "Astro static car showroom. User has narrowed current work to a frontend-only, visibly demo-only account/dashboard simulation; backend/database work is deferred. Preserve the existing landing page and dedicated 3D /showroom/ experience."
+
+assessment:
+  change_type: upgrade
+  rationale: |
+    Using the same-stack/in-place workflow category: the clarified current scope adds demo-only frontend flows to the existing Astro application. It must not be represented as real authentication or authorization, and it does not include backend, database, provider, or deployment work. User explicitly selected the existing Astro project and authorized sensible demo assumptions.
+  transformations:
+    - fromStack: "Astro static-output showroom"
+      fromStackVersion: "existing locked version; unchanged"
+      toStack: "Existing Astro frontend with demo-only role-aware marketplace flows and responsive dashboards"
+      toStackVersion: "existing version; unchanged"
+  grouping_needed: false
+  deep_planning: false
+
+progress_sync:
+  run_id: "9e0e58b7-8be5-4dba-9ec6-2eb9cf1ca8f8"
+  grouping_mode: none
+  execution_mode: pending
+  plan_start_time: "2026-12-04T22:45:31Z"
+  plan_completed_time: "2026-12-04T22:58:01Z"
+  execution_start_time: null
+  execution_completed_time: null
+  validation_start_time: null
+  validation_completed_time: null
+  total_phases: 7
+  completed_phases: 0
+  total_modules: 1
+  completed_modules: 0
+  total_tasks: 10
+  completed_tasks: 0
+  total_commits: 0
+  build_verified: false
+  test_verified: false
+

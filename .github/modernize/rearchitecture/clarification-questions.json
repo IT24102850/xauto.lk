@@ -1,0 +1,569 @@
+{
+  "schema": "clarification-questions/v1",
+  "generated_at": "2026-12-04T22:46:00Z",
+  "user_input": "Inspect the current repository at D:\\New folder (2)\\xauto.lk. The user wants to turn the existing car showroom site into a complete car-store platform with vendor and site-owner/admin dashboards, proper authentication and role-based authorization, and responsive mobile layouts across the site. Preserve the existing public landing page and dedicated 3D /showroom/ experience. Begin by assessing the actual architecture, current runtime/backend/database, existing auth or vendor logic, and responsive state. This is substantial scope: coordinate the required rearchitecture workflow, create the required clarification gate for unresolved decisions (use the provided rearchitecture clarification tools rather than asking in chat), and present the user the necessary decisions before committing to an implementation architecture. Do not add a pretend or client-only authentication system, expose secrets, or begin irreversible data/provider changes. Keep scope focused on a working secure marketplace foundation: owner/admin and vendor access, role enforcement, vendor inventory management, admin vendor/listing moderation, and mobile layouts. Report discovered repo evidence and the next required user action; do not make code changes until mandatory clarifications are answered.",
+  "title": "Astro showroom to car-store marketplace",
+  "assessment_snapshot": {
+    "intro": "The read-only repository assessment identifies a compact Astro static-output showroom with no implemented server or marketplace backend:",
+    "bullets": [
+      "Astro/TypeScript JavaScript project with 1,642 nonblank source lines and one application; static output is configured.",
+      "The public landing route and a dedicated /showroom/ page have separate browser-side 3D showroom behavior; vehicle catalogues are static TypeScript data.",
+      "No backend/API routes, database client/configuration, persistence, authentication, role checks, or vendor/admin workflows were found.",
+      "Responsive CSS and touch/resize handling already exist for current pages, but dashboards do not exist and mobile behavior has not been device-tested.",
+      "The current inquiry/book-now experiences use mailto/dialog behavior; the existing test file has expectations that appear inconsistent with current showroom source. No build or test was run."
+    ]
+  },
+  "proposed_outcome": "Establish a secure, server-backed marketplace foundation for site-owner/admin and vendor accounts, enforce authorization on protected operations, support vendor-owned inventory and admin moderation, and make all pages including the new dashboards responsive while preserving the existing public landing page and dedicated 3D /showroom/ experience. Keep database/provider selection and any irreversible data changes gated on explicit user decisions.",
+  "scope": [
+    "frontend",
+    "backend",
+    "generic"
+  ],
+  "status": "awaiting_answers",
+  "questions": [
+    {
+      "id": "F1",
+      "kit": "frontend",
+      "field": "target.framework",
+      "title": "Frontend framework",
+      "question": "Which frontend framework and version should the expanded platform use? Should the existing Astro frontend remain the framework while retaining the current public pages?",
+      "importance": "required",
+      "impact": 5,
+      "recommended": "Continue with the existing Astro frontend; confirm version from the lockfile",
+      "default": null,
+      "prefilled": true,
+      "prefilled_value": "Continue with the existing Astro frontend; confirm version from the lockfile",
+      "answer": null,
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Continue with the existing Astro frontend; confirm version from the lockfile",
+          "label": "Keep the existing Astro frontend"
+        },
+        {
+          "value": "React (specify version)",
+          "label": "React (specify version)"
+        },
+        {
+          "value": "Other (specify framework and version)",
+          "label": "Other (specify)"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F2",
+      "kit": "frontend",
+      "field": "target.component_library",
+      "title": "UI component library",
+      "question": "What component/UI library should the new vendor and admin dashboards use? The current site appears to use custom styles rather than a declared component library.",
+      "importance": "required",
+      "impact": 4,
+      "recommended": "No new component library; extend the existing Astro/custom CSS approach",
+      "default": null,
+      "prefilled": true,
+      "prefilled_value": "No new component library; extend the existing Astro/custom CSS approach",
+      "answer": null,
+      "depends_on": null,
+      "options": [
+        {
+          "value": "No new component library; extend the existing Astro/custom CSS approach",
+          "label": "Continue with existing custom CSS"
+        },
+        {
+          "value": "Tailwind CSS (specify version)",
+          "label": "Tailwind CSS (specify version)"
+        },
+        {
+          "value": "shadcn/ui (specify compatible version)",
+          "label": "shadcn/ui"
+        },
+        {
+          "value": "Other (specify library and version)",
+          "label": "Other (specify)"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F3",
+      "kit": "frontend",
+      "field": "visual.screenshots",
+      "title": "Current UI references",
+      "question": "Please provide screenshots/screen recordings of the current landing page and /showroom/ (or a staging/production URL) that should be preserved. Add representative mobile views too if available.",
+      "importance": "required",
+      "impact": 5,
+      "recommended": null,
+      "default": null,
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": null,
+      "depends_on": null,
+      "type": "text",
+      "options": []
+    },
+    {
+      "id": "F4",
+      "kit": "frontend",
+      "field": "visual.design_system",
+      "title": "Design system",
+      "question": "What design system should govern the new dashboards and the responsive site? Confirm whether to preserve the existing public-page styling and derive dashboard tokens from the current styles, or provide another design-system reference.",
+      "importance": "required",
+      "impact": 4,
+      "recommended": "Preserve existing public-page design; derive shared tokens from current styles and extend them consistently for dashboards",
+      "default": "match existing pixel-by-pixel using extracted CSS custom properties",
+      "prefilled": true,
+      "prefilled_value": "Preserve existing public-page design; derive shared tokens from current styles and extend them consistently for dashboards",
+      "answer": null,
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Preserve existing public-page design; derive shared tokens from current styles and extend them consistently for dashboards",
+          "label": "Extend the existing visual system"
+        },
+        {
+          "value": "Use an existing external design system (provide URL or file path)",
+          "label": "Provide an existing design system"
+        },
+        {
+          "value": "Create a new design system (describe brand requirements)",
+          "label": "Define a new design system"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F5",
+      "kit": "frontend",
+      "field": "compliance.accessibility",
+      "title": "Accessibility target",
+      "question": "Which accessibility standard should the site and dashboards meet?",
+      "importance": "recommended",
+      "impact": 3,
+      "recommended": "WCAG 2.1 AA",
+      "default": "WCAG 2.1 AA",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": null,
+      "depends_on": null,
+      "options": [
+        {
+          "value": "WCAG 2.1 AA",
+          "label": "WCAG 2.1 AA"
+        },
+        {
+          "value": "WCAG 2.2 AA",
+          "label": "WCAG 2.2 AA"
+        },
+        {
+          "value": "Section 508",
+          "label": "Section 508"
+        },
+        {
+          "value": "No formal standard",
+          "label": "No formal standard"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F6",
+      "kit": "frontend",
+      "field": "compatibility.browsers",
+      "title": "Browser targets",
+      "question": "Which browsers and versions should the platform support?",
+      "importance": "recommended",
+      "impact": 2,
+      "recommended": "modern evergreen (Chrome, Firefox, Safari, Edge — latest 2 major versions)",
+      "default": "modern evergreen (Chrome, Firefox, Safari, Edge — latest 2 major versions)",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": null,
+      "depends_on": null,
+      "options": [
+        {
+          "value": "modern evergreen (Chrome, Firefox, Safari, Edge — latest 2 major versions)",
+          "label": "Modern evergreen browsers"
+        },
+        {
+          "value": "Specify browser/version matrix",
+          "label": "Specify a browser matrix"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F7",
+      "kit": "frontend",
+      "field": "responsive.breakpoints",
+      "title": "Responsive strategy",
+      "question": "Confirm the responsive strategy for existing pages and new dashboards, including any required mobile breakpoints or behaviors.",
+      "importance": "recommended",
+      "impact": 4,
+      "recommended": "Mobile-first across all pages; preserve current public-page behavior and adapt existing breakpoints",
+      "default": "mobile-first using existing breakpoints detected from codebase",
+      "prefilled": true,
+      "prefilled_value": "Mobile-first across all pages; preserve current public-page behavior and adapt existing breakpoints",
+      "answer": null,
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Mobile-first across all pages; preserve current public-page behavior and adapt existing breakpoints",
+          "label": "Mobile-first; retain current public-page behavior"
+        },
+        {
+          "value": "Specify required breakpoints/device targets",
+          "label": "Specify breakpoints/device targets"
+        },
+        {
+          "value": "Other (describe)",
+          "label": "Other (describe)"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F8",
+      "kit": "frontend",
+      "field": "i18n.locales",
+      "title": "Languages and locales",
+      "question": "Which languages/locales should be in scope?",
+      "importance": "optional",
+      "impact": 2,
+      "recommended": null,
+      "default": "preserve current locales; keep existing i18n library if present",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": null,
+      "depends_on": null,
+      "type": "text",
+      "options": []
+    },
+    {
+      "id": "F9",
+      "kit": "frontend",
+      "field": "state_mgmt.preference",
+      "title": "Frontend state preference",
+      "question": "Do you have a preference for client/server state management in the dashboards?",
+      "importance": "optional",
+      "impact": 2,
+      "recommended": "Preserve existing pattern; use minimal component state and server-state handling",
+      "default": "preserve existing pattern if identifiable; otherwise recommend minimal (component state + server-state library)",
+      "prefilled": true,
+      "prefilled_value": "Preserve existing pattern; use minimal component state and server-state handling",
+      "answer": null,
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Preserve existing pattern; use minimal component state and server-state handling",
+          "label": "Keep it minimal and aligned with current patterns"
+        },
+        {
+          "value": "Server state only with an appropriate query library",
+          "label": "Server-state/query library"
+        },
+        {
+          "value": "Specify preferred state library",
+          "label": "Specify a library"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F10",
+      "kit": "frontend",
+      "field": "routing.preference",
+      "title": "Frontend routing",
+      "question": "Should routing remain with Astro's existing page routes, or do you prefer another routing approach? Preserve the existing landing and /showroom/ URLs.",
+      "importance": "optional",
+      "impact": 3,
+      "recommended": "Keep Astro file-based routes and preserve current public URLs",
+      "default": "use the de-facto router for the chosen target framework",
+      "prefilled": true,
+      "prefilled_value": "Keep Astro file-based routes and preserve current public URLs",
+      "answer": null,
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Keep Astro file-based routes and preserve current public URLs",
+          "label": "Keep Astro routes and public URLs"
+        },
+        {
+          "value": "Use another router (specify)",
+          "label": "Specify another router"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "B1",
+      "kit": "backend",
+      "field": "target.framework",
+      "title": "Backend framework",
+      "question": "What server-side framework and runtime/version should power real authentication, role enforcement, vendor inventory and admin moderation? No backend is currently present, so this is a foundational architecture choice.",
+      "importance": "required",
+      "impact": 5,
+      "recommended": null,
+      "default": null,
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": null,
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Keep one application: use Astro server mode with a supported adapter (verify compatible versions)",
+          "label": "Astro server mode (adapter/version to verify)"
+        },
+        {
+          "value": "Separate Node.js/TypeScript API service (specify framework and supported runtime version)",
+          "label": "Separate Node/TypeScript API"
+        },
+        {
+          "value": "Other backend framework and version (specify)",
+          "label": "Other (specify framework/version)"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "B2",
+      "kit": "backend",
+      "field": "api.contract_preservation",
+      "title": "API and URL compatibility",
+      "question": "There are no existing API routes found. Confirm the compatibility policy for new APIs while preserving the existing public page URLs and observable behavior.",
+      "importance": "required",
+      "impact": 4,
+      "recommended": "No existing API; design new contracts, preserve existing public routes and behavior",
+      "default": "must preserve",
+      "prefilled": true,
+      "prefilled_value": "No existing API; design new contracts, preserve existing public routes and behavior",
+      "answer": null,
+      "depends_on": null,
+      "options": [
+        {
+          "value": "No existing API; design new contracts, preserve existing public routes and behavior",
+          "label": "New API contracts; keep public routes/behavior"
+        },
+        {
+          "value": "Must preserve existing API contracts",
+          "label": "Must preserve existing API contracts"
+        },
+        {
+          "value": "Can break with versioning",
+          "label": "Breaking API changes allowed with versioning"
+        },
+        {
+          "value": "Can break; no existing clients to protect",
+          "label": "Breaking API changes allowed"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "B3",
+      "kit": "backend",
+      "field": "data.migration_strategy",
+      "title": "Data and migration strategy",
+      "question": "No database or persistence layer was found. How should the new marketplace data model be approached? Do not authorize irreversible provider/schema changes through this answer unless you explicitly choose them; the safe option is to assess and propose them first.",
+      "importance": "required",
+      "impact": 5,
+      "recommended": "TBD / assess in research phase",
+      "default": "TBD / assess in research phase",
+      "prefilled": true,
+      "prefilled_value": "TBD / assess in research phase",
+      "answer": null,
+      "depends_on": null,
+      "options": [
+        {
+          "value": "TBD / assess in research phase",
+          "label": "Assess options first; make no provider/schema changes yet"
+        },
+        {
+          "value": "No existing data to migrate; propose a new schema/provider for approval before implementation",
+          "label": "Propose new data model/provider for approval"
+        },
+        {
+          "value": "In-place migration (identify existing database/schema)",
+          "label": "In-place migration (specify current database)"
+        },
+        {
+          "value": "Other (describe)",
+          "label": "Other (describe)"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "B4",
+      "kit": "backend",
+      "field": "auth.framework",
+      "title": "Authentication approach",
+      "question": "Which authentication/authorization approach or identity provider should be used? The current repository has no authentication mechanism. Specify whether vendors can self-register or must be invited/approved, and how the first site-owner/admin account is provisioned.",
+      "importance": "recommended",
+      "impact": 5,
+      "recommended": "Mature server-side session/auth framework; decide vendor onboarding and safe initial-admin provisioning in design",
+      "default": "preserve existing auth mechanism; detect from codebase",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": null,
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Mature server-side session/auth framework; decide vendor onboarding and safe initial-admin provisioning in design",
+          "label": "Server-side auth with reviewed onboarding/bootstrap design"
+        },
+        {
+          "value": "Use an existing OIDC/identity provider (specify provider)",
+          "label": "Existing OIDC/identity provider"
+        },
+        {
+          "value": "Other (specify)",
+          "label": "Other (specify)"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "B5",
+      "kit": "backend",
+      "field": "nfr.sla",
+      "title": "Service-level targets",
+      "question": "Do you have latency, availability, traffic, or operational targets for this platform?",
+      "importance": "recommended",
+      "impact": 2,
+      "recommended": null,
+      "default": "match current production baseline; no regression",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": null,
+      "depends_on": null,
+      "type": "text",
+      "options": []
+    },
+    {
+      "id": "G1",
+      "kit": "generic",
+      "field": "success.definition",
+      "title": "Definition of done",
+      "question": "Confirm the success criteria: preserve the public landing page and dedicated 3D /showroom/ experience; provide real owner/admin and vendor access with server-side role enforcement; allow vendors to manage their own listings; allow admins to moderate vendors/listings; and make existing and new pages responsive on mobile.",
+      "importance": "required",
+      "impact": 5,
+      "recommended": null,
+      "default": "feature parity with the current system; all existing user-facing behaviors preserved",
+      "prefilled": true,
+      "prefilled_value": "Preserve the public landing page and dedicated 3D /showroom/ experience; provide real owner/admin and vendor access with server-side role enforcement; allow vendors to manage their own listings; allow admins to moderate vendors/listings; make all existing and new pages responsive on mobile. Do not implement client-only authentication.",
+      "answer": null,
+      "depends_on": null,
+      "type": "text",
+      "options": []
+    },
+    {
+      "id": "G2",
+      "kit": "generic",
+      "field": "out_of_scope",
+      "title": "Out-of-scope boundaries",
+      "question": "What should be explicitly excluded from this first marketplace foundation? Consider payments/checkout, customer accounts, bookings, communications, deployment, and any external provider integrations.",
+      "importance": "recommended",
+      "impact": 3,
+      "recommended": null,
+      "default": "no explicit exclusions; agent will infer from project structure",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": null,
+      "depends_on": null,
+      "type": "text",
+      "options": []
+    },
+    {
+      "id": "G3",
+      "kit": "generic",
+      "field": "existing_tests.posture",
+      "title": "Existing test policy",
+      "question": "How should the current test suite be treated? Assessment found the one existing test file appears to expect content that differs from the current showroom source; no tests were run.",
+      "importance": "recommended",
+      "impact": 3,
+      "recommended": "must pass",
+      "default": "must pass",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": null,
+      "depends_on": null,
+      "options": [
+        {
+          "value": "must pass",
+          "label": "Must pass; classify pre-existing failures separately"
+        },
+        {
+          "value": "can rewrite",
+          "label": "May rewrite with equivalent coverage"
+        },
+        {
+          "value": "ignore",
+          "label": "Ignore existing suite and replace with new tests"
+        },
+        {
+          "value": "partial: preserve core public/showroom coverage; repair or replace stale expectations",
+          "label": "Preserve core regression coverage; repair stale expectations"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "G4",
+      "kit": "generic",
+      "field": "target.output_location",
+      "title": "Rewrite location",
+      "question": "Where should rewritten/expanded platform code live? Choose in-place or a new sibling directory. The choice does not authorize implementation until the remaining clarifications are resolved.",
+      "importance": "required",
+      "impact": 4,
+      "recommended": "xauto.lk-new",
+      "default": "new sibling directory: xauto.lk-new",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": null,
+      "depends_on": null,
+      "options": [
+        {
+          "value": "xauto.lk-new",
+          "label": "New sibling directory: xauto.lk-new"
+        },
+        {
+          "value": "in-place",
+          "label": "In-place in the existing repository"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "G5",
+      "kit": "generic",
+      "field": "constraints.additional",
+      "title": "Additional constraints",
+      "question": "Add any other requirements, restrictions, legal/compliance obligations, operational limits, or data/security constraints not covered above.",
+      "importance": "optional",
+      "impact": 3,
+      "recommended": null,
+      "default": "None beyond the decisions listed in this specification.",
+      "prefilled": true,
+      "prefilled_value": "None beyond the decisions listed in this specification.",
+      "answer": null,
+      "depends_on": null,
+      "type": "text",
+      "options": []
+    }
+  ]
+}

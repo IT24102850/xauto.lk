@@ -1,69 +1,6 @@
-interface Car {
-  name: string;
-  trim: string;
-  category: string;
-  price: string;
-  image: string;
-  alt: string;
-  specs: [string, string][];
-}
+import { collection, type Car } from "../data/collection";
 
-const cars: Record<string, Car> = {
-  taycan: {
-    name: "Porsche Taycan",
-    trim: "4S · Sport Chrono Package",
-    category: "Electric performance",
-    price: "LKR 54.9M",
-    image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=86",
-    alt: "Silver Porsche sports car on a mountain road",
-    specs: [["Year", "2023"], ["Power", "571 PS"], ["0–100 km/h", "4.0 sec"], ["Transmission", "Automatic"], ["Fuel", "Electric"], ["Body style", "Sport sedan"]],
-  },
-  "range-rover": {
-    name: "Range Rover Sport",
-    trim: "Dynamic SE · P400",
-    category: "Luxury SUV",
-    price: "LKR 72.5M",
-    image: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1200&q=86",
-    alt: "Premium dark SUV in a scenic mountain setting",
-    specs: [["Year", "2022"], ["Power", "400 PS"], ["0–100 km/h", "5.7 sec"], ["Transmission", "Automatic"], ["Fuel", "Petrol / hybrid"], ["Body style", "SUV"]],
-  },
-  "bmw-5": {
-    name: "BMW 5 Series",
-    trim: "530i · M Sport",
-    category: "Executive sedan",
-    price: "LKR 38.5M",
-    image: "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1200&q=86",
-    alt: "Refined BMW luxury sedan",
-    specs: [["Year", "2023"], ["Power", "252 PS"], ["0–100 km/h", "6.2 sec"], ["Transmission", "Automatic"], ["Fuel", "Petrol"], ["Body style", "Sedan"]],
-  },
-  corvette: {
-    name: "Chevrolet Corvette",
-    trim: "Stingray · 3LT Coupe",
-    category: "Performance coupe",
-    price: "LKR 68.0M",
-    image: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1200&q=86",
-    alt: "Red Chevrolet Corvette performance coupe",
-    specs: [["Year", "2022"], ["Power", "495 PS"], ["0–100 km/h", "3.5 sec"], ["Transmission", "Automatic"], ["Fuel", "Petrol"], ["Body style", "Coupe"]],
-  },
-  gle: {
-    name: "Mercedes-Benz GLE",
-    trim: "450 4MATIC · AMG Line",
-    category: "Luxury SUV",
-    price: "LKR 58.5M",
-    image: "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=1200&q=86",
-    alt: "Black Mercedes-Benz SUV",
-    specs: [["Year", "2023"], ["Power", "367 PS"], ["0–100 km/h", "5.6 sec"], ["Transmission", "Automatic"], ["Fuel", "Petrol / hybrid"], ["Body style", "SUV"]],
-  },
-  "model-3": {
-    name: "Tesla Model 3",
-    trim: "Long Range · Dual Motor",
-    category: "Electric sedan",
-    price: "LKR 27.9M",
-    image: "https://images.unsplash.com/photo-1560958089-b8a1929cea89?auto=format&fit=crop&w=1200&q=86",
-    alt: "White Tesla electric sedan",
-    specs: [["Year", "2023"], ["Power", "498 PS"], ["0–100 km/h", "4.4 sec"], ["Transmission", "Automatic"], ["Fuel", "Electric"], ["Body style", "Sedan"]],
-  },
-};
+const cars: Record<string, Car> = Object.fromEntries(collection.map((car) => [car.id, car]));
 
 function requireElement<T extends HTMLElement>(selector: string, root: ParentNode = document): T {
   const element = root.querySelector<T>(selector);
@@ -110,8 +47,8 @@ function openDialog(car: Car | null): void {
     dialogPrice.textContent = "";
     dialogDescription.textContent = "Tell our team what you’re looking for. Ask about available cars, arrange a viewing, or discuss your options.";
     dialogSpecs.innerHTML = "";
-    dialogImage.src = "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1200&q=82";
-    dialogImage.alt = "A considered collection of performance cars";
+    dialogImage.src = "/cars/taycan.webp";
+    dialogImage.alt = "Black Porsche Taycan, studio render";
     dialogInquiry.hidden = true;
   }
 
@@ -257,54 +194,3 @@ navigation.querySelectorAll<HTMLAnchorElement>("a").forEach((link) => {
     menuButton.setAttribute("aria-label", "Open navigation");
   });
 });
-
-const revealItems = document.querySelectorAll<HTMLElement>(".reveal");
-if ("IntersectionObserver" in window) {
-  const revealObserver = new IntersectionObserver((entries, observer) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("is-visible");
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.12 });
-  revealItems.forEach((item) => revealObserver.observe(item));
-} else {
-  revealItems.forEach((item) => item.classList.add("is-visible"));
-}
-
-const hero = requireElement<HTMLElement>(".hero");
-const heroImage = requireElement<HTMLElement>(".hero-image-wrap");
-const experience = requireElement<HTMLElement>(".experience");
-const progressBar = requireElement<HTMLElement>(".rail-progress");
-let rafPending = false;
-
-function updateScrollScene(): void {
-  const heroRect = hero.getBoundingClientRect();
-  const heroProgress = Math.max(0, Math.min(1, -heroRect.top / Math.max(hero.offsetHeight, 1)));
-  hero.style.setProperty("--hero-progress", heroProgress.toFixed(3));
-  heroImage.style.setProperty("--hero-z", `${(heroProgress * -38).toFixed(1)}px`);
-  heroImage.style.setProperty("--hero-y", `${(heroProgress * 38).toFixed(1)}px`);
-  heroImage.style.setProperty("--hero-x", `${(heroProgress * -13).toFixed(1)}px`);
-
-  const experienceRect = experience.getBoundingClientRect();
-  const experienceProgress = Math.max(
-    0,
-    Math.min(1, (window.innerHeight - experienceRect.top) / (window.innerHeight + experienceRect.height)),
-  );
-  experience.style.setProperty("--scene-progress", experienceProgress.toFixed(3));
-
-  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-  const scrollProgress = maxScroll > 0 ? (window.scrollY / maxScroll) * 100 : 0;
-  progressBar.style.setProperty("--progress", `${scrollProgress.toFixed(1)}%`);
-  rafPending = false;
-}
-
-window.addEventListener("scroll", () => {
-  if (!rafPending) {
-    rafPending = true;
-    window.requestAnimationFrame(updateScrollScene);
-  }
-}, { passive: true });
-window.addEventListener("resize", updateScrollScene, { passive: true });
-updateScrollScene();
