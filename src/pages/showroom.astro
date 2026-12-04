@@ -1,143 +1,214 @@
 ---
+// src/pages/showroom.astro
 import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/manrope";
 import "../styles/showroom.css";
+import { vehicles, stations } from "../data/vehicles";
 
-const siteUrl = "https://xauto.lk/showroom/";
 const title = "3D Luxury Car Showroom | xauto.lk Colombo";
-const description = "Explore a scroll-driven 3D showroom featuring a Range Rover Sport, Porsche Taycan Turbo S, and BMW M5, with a clearly labeled placeholder for the Porsche 911.";
-const shareImage = "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1200&q=84";
-const structuredData = {
-  "@context": "https://schema.org",
-  "@graph": [
-    { "@type": "Organization", "@id": "https://xauto.lk/#organization", name: "xauto.lk", url: "https://xauto.lk/" },
-    { "@type": "WebPage", "@id": `${siteUrl}#webpage`, url: siteUrl, name: title, description, inLanguage: "en-LK", isPartOf: { "@id": "https://xauto.lk/#website" } },
-  ],
-};
+const description =
+  "Scroll through a cinematic red-and-white 3D showroom. Inspect luxury and performance cars in 360°, filter the catalogue, and reserve a private viewing at xauto.lk.";
+const siteUrl = "https://xauto.lk/showroom/";
+const lkr = (n: number) => `LKR ${n.toLocaleString("en-LK")}`;
+const sides = ["card--right", "card--left", "card--right", "card--left"];
 ---
 <!doctype html>
 <html lang="en-LK">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8f9fa">
-  <meta name="description" content={description}>
-  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#05050a" />
+  <meta name="description" content={description} />
   <title>{title}</title>
-  <link rel="canonical" href={siteUrl}>
-  <link rel="icon" href="/favicon.png" type="image/png" sizes="256x256">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="xauto.lk">
-  <meta property="og:url" content={siteUrl}>
-  <meta property="og:title" content={title}>
-  <meta property="og:description" content={description}>
-  <meta property="og:image" content={shareImage}>
-  <meta property="og:image:alt" content="A bright showroom for luxury and performance cars">
-  <meta property="og:locale" content="en_LK">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content={title}>
-  <meta name="twitter:description" content={description}>
-  <meta name="twitter:image" content={shareImage}>
-  <script type="application/ld+json" set:html={JSON.stringify(structuredData)}></script>
+  <link rel="canonical" href={siteUrl} />
+  <link rel="icon" href="/favicon.png" type="image/png" sizes="256x256" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={siteUrl} />
+  <meta property="og:type" content="website" />
 </head>
+
 <body class="showroom-page">
   <div id="showroom-app">
-<header class="showroom-header">
-    <a class="showroom-brand" href="/" aria-label="xauto.lk home"><img src="/xauto-logo.png" alt="xauto.lk" width="348" height="85"></a>
-    <a class="showroom-return" href="/#inventory">Browse inventory</a>
-  </header>
-  <div class="showroom-progress" aria-hidden="true"><span class="showroom-progress__number">01</span><span class="showroom-progress__track"><span id="showroom-progress-fill"></span></span><span class="showroom-progress__label">SHOWROOM</span></div>
-  <p id="showroom-status" class="showroom-status" role="status" aria-live="polite" hidden>Preparing the interactive showroom.</p>
-<!-- 3D stage -->
-  <canvas id="showroom-canvas" aria-hidden="true"></canvas>
+    <!-- ── Intro curtain ─────────────────────────────────────── -->
+    <div id="intro" class="intro" aria-hidden="true">
+      <div class="intro__inner">
+        <div class="intro__mark">xauto<span>.lk</span></div>
+        <div class="intro__bar"></div>
+        <p>Preparing the showroom</p>
+      </div>
+    </div>
 
-  <!-- Scrollable overlay copy -->
-  <main id="scroll-container">
-    <!-- 0 — HERO / THE GATE -->
-    <section class="panel panel--center" data-camera="0">
-      <span class="brand-lockup">xauto<span>.lk</span></span>
-      <span class="eyebrow">Colombo · Performance Division</span>
-      <h1>Enter the<br /><span class="accent">Showroom.</span></h1>
-      <p>
-        A curated collection of luxury and performance cars, presented in a
-        space designed for inspection — not just browsing. Scroll to move
-        through the room.
-      </p>
-      <a class="cta" href="/#inventory">Explore the collection</a>
-    </section>
+    <!-- ── Header ────────────────────────────────────────────── -->
+    <header class="header">
+      <a class="header__brand" href="/" aria-label="xauto.lk home">
+        <img src="/xauto-logo.png" alt="xauto.lk" width="160" height="40" />
+      </a>
 
-    <!-- 1 — PORSCHE 911 PLACEHOLDER -->
-    <section class="panel" data-camera="1">
-      <span class="eyebrow">01 — Porsche 911 Carrera GTS</span>
-      <h2>A sculpted GT coupe</h2>
-      <div class="rule"></div>
-      <p>
-        This red coupe is a procedural placeholder, not a Porsche 911 model
-        or an inventory listing. Browse our inventory for verified cars and
-        specifications.
-      </p>
-      <a class="cta cta--ghost" href="/#inventory">Browse verified inventory</a>
-    </section>
+      <nav class="header__stations" aria-label="Showroom stations">
+        {stations.map((s) => (
+          <button class="station-pill" data-station={s.id}>
+            <span class="station-pill__dot"></span>
+            <span class="station-pill__label">{s.label}</span>
+          </button>
+        ))}
+      </nav>
 
-    <!-- 2 — RANGE ROVER SPORT -->
-    <section class="panel panel--right panel--vehicle" data-camera="2" data-model="range-rover">
-      <span class="eyebrow">02 — Luxury SUV</span>
-      <h2>Range Rover Sport</h2>
-      <p>
-        A 2023 Range Rover Sport 3D model, presented for exterior exploration.
-        This is a showroom visualization, not a live inventory listing.
-      </p>
-      <dl class="spec-strip" aria-label="Vehicle specifications">
-        <div><dt>Model year</dt><dd>2023</dd></div>
-        <div><dt>Category</dt><dd>Luxury SUV</dd></div>
-        <div><dt>View</dt><dd>3D exterior</dd></div>
-      </dl>
-      <a class="cta cta--ghost" href="/#inventory">Browse current inventory</a>
-    </section>
+      <div class="header__actions">
+        <span class="currency-badge">LKR · Sri Lanka</span>
+        <button id="quality-toggle" class="quality-toggle" type="button" aria-pressed="false">
+          Quality: High
+        </button>
+        <button id="reserve-btn" class="btn btn--primary inquire-btn" data-vehicle="ferrari-roma" type="button">
+          Reserve a car
+        </button>
+      </div>
+    </header>
 
-    <!-- 3 — PORSCHE TAYCAN -->
-    <section class="panel panel--vehicle" data-camera="3" data-model="taycan">
-      <span class="eyebrow">03 — Electric performance</span>
-      <h2>Porsche Taycan Turbo S</h2>
-      <p>
-        Explore the exterior of a Taycan Turbo S 3D model. Contact our team
-        to confirm current availability and vehicle specifications.
-      </p>
-      <a class="cta cta--ghost" href="/#inventory">Browse current inventory</a>
-    </section>
+    <!-- ── Depth rail ────────────────────────────────────────── -->
+    <aside class="depth-rail" aria-label="Depth navigation">
+      <span class="depth-rail__label">DEPTH</span>
+      <div class="depth-rail__track">
+        {stations.map((s) => (
+          <button class="depth-rail__stop" data-station={s.id} aria-label={`Jump to ${s.label}`}>
+            <span class="depth-rail__dot"></span>
+            <span class="depth-rail__text">{s.depth}</span>
+          </button>
+        ))}
+        <span id="depth-fill" class="depth-rail__fill"></span>
+      </div>
+      <span id="depth-direction" class="depth-rail__direction">INWARD →</span>
+    </aside>
 
-    <!-- 4 — BMW M5 -->
-    <section class="panel panel--right panel--vehicle" data-camera="4" data-model="bmw-m5">
-      <span class="eyebrow">04 — Performance sedan</span>
-      <h2>BMW M5</h2>
-      <p>
-        A 2024 BMW M5 3D model, presented as a showroom visualization. It is
-        not a live inventory listing.
-      </p>
-      <dl class="spec-strip" aria-label="Vehicle model details">
-        <div><dt>Model year</dt><dd>2024</dd></div>
-        <div><dt>Category</dt><dd>Performance sedan</dd></div>
-        <div><dt>View</dt><dd>3D exterior</dd></div>
-      </dl>
-      <a class="cta cta--ghost" href="/#inventory">Browse current inventory</a>
-    </section>
+    <!-- ── 3D canvas ─────────────────────────────────────────── -->
+    <canvas id="showroom-canvas" aria-hidden="true"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
 
-    <!-- 5 — EXIT / CAMERA PULLS BACK -->
-    <section class="panel panel--center" data-camera="5">
-      <span class="eyebrow">05 — The next step</span>
-      <h2>Book a private viewing.</h2>
-      <p>
-        The showroom is best experienced in person. Arrange a visit and we
-        will have the car ready, the lights on, and the details waiting.
-      </p>
-      <a class="cta" href="mailto:hello@xauto.lk?subject=Private%20showroom%20viewing">hello@xauto.lk</a>
-    </section>
-  </main>
+    <!-- ── Scrollable HUD panels ─────────────────────────────── -->
+    <main id="scroll-container">
+      <!-- Station 0 — Entrance -->
+      <section class="panel" data-camera="0">
+        <div class="card card--center">
+          <span class="eyebrow">Colombo · Performance Division</span>
+          <h1>Discover the<br /><span class="accent">future of driving.</span></h1>
+          <p>
+            A curated collection of luxury and performance cars, presented in a
+            cinematic 3D showroom. Scroll to glide down the aisle — or jump to any
+            bay using the depth rail on the right.
+          </p>
+          <div class="card__actions">
+            <button class="btn btn--primary" id="start-journey">Scroll to explore</button>
+            <a class="btn btn--ghost" href="#inventory">View inventory</a>
+          </div>
+          <span class="scroll-hint"><span></span> Scroll to enter</span>
+        </div>
+      </section>
 
-  <div class="scroll-hint" aria-hidden="true">Scroll</div>
+      <!-- Vehicle stations -->
+      {vehicles.map((v, i) => (
+        <section class="panel" data-camera={i + 1} data-vehicle={v.id}>
+          <div class={`card ${sides[i % sides.length]}`}>
+            <span class="eyebrow">{`0${i + 1} — ${v.tagline}`}</span>
+            <h2>{v.name}</h2>
+            <p>{v.blurb}</p>
+            <div class="price-tag">{lkr(v.priceLKR)} · {v.year} · {v.power}</div>
+            <dl class="specs">
+              {v.specs.map((s) => (
+                <div class="specs__item">
+                  <dt>{s.label}</dt>
+                  <dd>{s.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <div class="card__actions">
+              <button class="btn btn--primary inspect-btn" data-vehicle={v.id}>Inspect 360°</button>
+              <button class="btn btn--ghost inquire-btn" data-vehicle={v.id}>Inquire</button>
+            </div>
+          </div>
+        </section>
+      ))}
 
-  <!-- ── 3D + scroll choreography ─────────────────────────────────── -->
+      <!-- Final station — Inventory + Reserve -->
+      <section class="panel" data-camera="5" id="inventory">
+        <div class="card card--center card--wide">
+          <span class="eyebrow">06 — Curated inventory</span>
+          <h2>Find your next car.</h2>
+          <p>Filter the full xauto.lk catalogue, then reserve a private viewing in Colombo.</p>
+
+          <div class="filters" role="group" aria-label="Inventory filters">
+            <button class="filter-pill is-active" data-filter="all">All</button>
+            <button class="filter-pill" data-filter="Coupe">Coupe</button>
+            <button class="filter-pill" data-filter="SUV">SUV</button>
+            <button class="filter-pill" data-filter="Sedan">Sedan</button>
+            <button class="filter-pill" data-filter="EV">EV</button>
+          </div>
+
+          <div id="catalog" class="catalog">
+            {vehicles.map((v) => (
+              <article class="catalog-card" data-body={v.bodyType}>
+                <div class="catalog-card__head">
+                  <h3>{v.name}</h3>
+                  <span class="catalog-card__price">{lkr(v.priceLKR)}</span>
+                </div>
+                <ul class="catalog-card__meta">
+                  <li>{v.year}</li>
+                  <li>{v.fuel}</li>
+                  <li>{v.power}</li>
+                  <li>{v.transmission}</li>
+                </ul>
+                <div class="catalog-card__actions">
+                  <button class="btn btn--ghost inspect-btn" data-vehicle={v.id}>Fly to car</button>
+                  <button class="btn btn--primary inquire-btn" data-vehicle={v.id}>Inquire</button>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <a class="btn btn--primary" href="mailto:hello@xauto.lk?subject=Private%20viewing%20at%20xauto.lk">
+            Book a private viewing
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- ── Inquiry modal ─────────────────────────────────────── -->
+    <dialog id="inquiry-modal" class="modal">
+      <form method="dialog" class="modal__form">
+        <h2 class="modal__title">Reserve your xauto.lk</h2>
+        <p class="modal__subtitle" id="modal-vehicle">Select a vehicle</p>
+
+        <label>
+          Full name
+          <input name="name" required autocomplete="name" />
+        </label>
+        <label>
+          Email
+          <input name="email" type="email" required autocomplete="email" />
+        </label>
+        <label>
+          Phone
+          <input name="phone" type="tel" required autocomplete="tel" />
+        </label>
+        <label>
+          Preferred date
+          <input name="date" type="date" required />
+        </label>
+        <input type="hidden" name="vehicle" id="modal-vehicle-input" />
+        <input type="hidden" name="reference" value="xauto.lk" />
+
+        <div class="modal__actions">
+          <button class="btn btn--ghost" value="cancel">Cancel</button>
+          <button class="btn btn--primary" value="submit">Send inquiry</button>
+        </div>
+      </form>
+    </dialog>
+
+    <p id="status" class="status" role="status" aria-live="polite" hidden></p>
   </div>
-  <script src="../scripts/showroom-3d.ts"></script>
+
+  <script>
+    // Inline bootstrap — loads the modules after the DOM is ready
+    import("../scripts/bootstrap-showroom.js");
+  </script>
 </body>
 </html>

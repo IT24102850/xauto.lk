@@ -1,500 +1,489 @@
+// src/scripts/showroom-scene.ts
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+import { Reflector } from "three/addons/objects/Reflector.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { vehicles, type Vehicle } from "../data/vehicles";
 
-gsap.registerPlugin(ScrollTrigger);
+export type Quality = "high" | "balanced";
 
-interface CameraKeyframe {
-  position: THREE.Vector3;
-  target: THREE.Vector3;
+export interface SceneHandle {
+  scene: THREE.Scene;
+  camera: THREE.PerspectiveCamera;
+  renderer: THREE.WebGLRenderer;
+  focusVehicle: (vehicleId: string) => void;
+  clearFocus: () => void;
+  setQuality: (q: Quality) => void;
+  dispose: () => void;
+  render: () => void;
+  onLoaded: (cb: () => void) => void;
 }
 
-interface CameraProxy {
-  px: number;
-  py: number;
-  pz: number;
-  tx: number;
-  ty: number;
-  tz: number;
+const hexToInt = (hex: string) => parseInt(hex.replace("#", "0x"), 16);
+
+/* ── Backdrop ───────────────────────────────────────────────────── */
+
+function createGradientTexture(): THREE.Texture {
+  const c = document.createElement("canvas");
+  c.width = 2;
+  c.height = 512;
+  const ctx = c.getContext("2d")!;
+  const g = ctx.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0, "#05050a"); // deep charcoal sky
+  g.addColorStop(0.55, "#0b0910");
+  g.addColorStop(1, "#1a0c11"); // subtle red-black at the floor line
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 2, 512);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
 }
 
-const cameraKeyframes: CameraKeyframe[] = [
-  {
-    position: new THREE.Vector3(0, 2.2, 24),
-    target: new THREE.Vector3(0, 1.3, 8),
-  },
-  {
-    position: new THREE.Vector3(2.2, 2, 7),
-    target: new THREE.Vector3(0, 0.9, 0),
-  },
-  {
-    position: new THREE.Vector3(-3.5, 2.1, -3),
-    target: new THREE.Vector3(0, 0.9, -10),
-  },
-  {
-    position: new THREE.Vector3(3.2, 3.8, -13),
-    target: new THREE.Vector3(0, 1.1, -20),
-  },
-  {
-    position: new THREE.Vector3(-2.2, 2.8, -23),
-    target: new THREE.Vector3(0, 1, -30),
-  },
-  {
-    position: new THREE.Vector3(0, 2.6, 22),
-    target: new THREE.Vector3(0, 1.4, 8),
-  },
-];
+/* ── Architecture pieces ────────────────────────────────────────── */
 
-interface ShowroomModel {
-  id: string;
-  name: string;
-  source: string;
-  z: number;
-}
-
-const showroomModels: ShowroomModel[] = [
-  { id: "range-rover", name: "Range Rover Sport", source: "/models/range-rover-sport.glb", z: -10 },
-  { id: "taycan", name: "Porsche Taycan Turbo S", source: "/models/porsche-taycan-turbo-s.glb", z: -20 },
-  { id: "bmw-m5", name: "BMW M5", source: "/models/bmw-m5.glb", z: -30 },
-];
-
-function createGate(x: number): THREE.Group {
-  const group = new THREE.Group();
-  const material = new THREE.MeshStandardMaterial({
-    color: 0x111315,
-    metalness: 0.8,
-    roughness: 0.3,
+function createNeonStrip(x: number, z: number, height = 6, color = 0xff1e2d): THREE.Mesh {
+  const geo = new THREE.BoxGeometry(0.1, height, 0.1);
+  const mat = new THREE.MeshStandardMaterial({
+    color,
+    emissive: color,
+    emissiveIntensity: 1.6,
+    roughness: 0.4,
+    metalness: 0,
+    toneMapped: false,
   });
-  const pillarGeometry = new THREE.BoxGeometry(0.25, 8, 0.25);
-  const leftPillar = new THREE.Mesh(pillarGeometry, material);
-  const rightPillar = new THREE.Mesh(pillarGeometry, material);
-  leftPillar.position.set(-3, 4, 0);
-  rightPillar.position.set(3, 4, 0);
+  const strip = new THREE.Mesh(geo, mat);
+  strip.position.set(x, height / 2 + 0.05, z);
+  return strip;
+}
 
-  const lintel = new THREE.Mesh(
-    new THREE.BoxGeometry(6.5, 0.25, 0.25),
-    material,
-  );
-  lintel.position.set(0, 8, 0);
-  group.add(leftPillar, rightPillar, lintel);
-  group.position.set(x, 0, 8);
+function createCeilingBaffle(z: number): THREE.Group {
+  const group = new THREE.Group();
+  const panelMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    emissive: 0xffffff,
+    emissiveIntensity: 0.3,
+    roughness: 1,
+    toneMapped: false,
+  });
+  const panel = new THREE.Mesh(new THREE.BoxGeometry(5, 0.08, 1.4), panelMat);
+  panel.position.set(0, 7.4, z);
+  group.add(panel);
   return group;
 }
 
-function createShowroomArchitecture(scene: THREE.Scene): void {
-  const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(60, 100),
+/* A rotating turntable podium with a glowing neon rim and a spotlight. */
+function createPodium(z: number, accent: number): { group: THREE.Group; spot: THREE.SpotLight } {
+  const group = new THREE.Group();
+  group.position.z = z;
+
+  // Disc base (dark glossy)
+  const disc = new THREE.Mesh(
+    new THREE.CylinderGeometry(3.3, 3.5, 0.32, 72),
     new THREE.MeshStandardMaterial({
-      color: 0xf8f9fa,
-      metalness: 0.85,
-      roughness: 0.12,
-      envMapIntensity: 1.2,
+      color: 0x0c0c12,
+      metalness: 0.6,
+      roughness: 0.5,
+      envMapIntensity: 0.8,
     }),
   );
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.y = -0.01;
-  floor.position.z = -10;
-  floor.receiveShadow = true;
-  scene.add(floor);
+  disc.position.y = 0.16;
+  disc.receiveShadow = true;
+  group.add(disc);
 
-  const grid = new THREE.GridHelper(60, 60, 0xc0c7cc, 0xe9ecef);
-  grid.position.y = 0.002;
-  grid.position.z = -10;
-  grid.material.transparent = true;
-  grid.material.opacity = 0.35;
-  scene.add(grid);
-
-  const wall = new THREE.Mesh(
-    new THREE.PlaneGeometry(24, 10),
+  // Glowing neon rim ring
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(3.42, 0.055, 20, 96),
     new THREE.MeshStandardMaterial({
+      color: accent,
+      emissive: accent,
+      emissiveIntensity: 1.0,
+      toneMapped: false,
+    }),
+  );
+  ring.rotation.x = Math.PI / 2;
+  ring.position.y = 0.33;
+  group.add(ring);
+
+  // Inner thin ring on the floor
+  const floorRing = new THREE.Mesh(
+    new THREE.RingGeometry(3.7, 3.95, 96),
+    new THREE.MeshBasicMaterial({
+      color: accent,
+      transparent: true,
+      opacity: 0.16,
+      side: THREE.DoubleSide,
+      toneMapped: false,
+    }),
+  );
+  floorRing.rotation.x = -Math.PI / 2;
+  floorRing.position.y = 0.012;
+  group.add(floorRing);
+
+  // Volumetric light cone (god ray)
+  const cone = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.25, 3.0, 7.0, 40, 1, true),
+    new THREE.MeshBasicMaterial({
       color: 0xffffff,
-      roughness: 0.4,
-      metalness: 0.1,
+      transparent: true,
+      opacity: 0.014,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      toneMapped: false,
     }),
   );
-  wall.position.set(0, 5, -40);
-  scene.add(wall);
+  cone.position.y = 3.9;
+  group.add(cone);
 
-  const accent = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.35, 8),
-    new THREE.MeshStandardMaterial({
-      color: 0xd90429,
-      emissive: 0xd90429,
-      emissiveIntensity: 0.7,
-      roughness: 0.3,
-    }),
-  );
-  accent.position.set(0, 4, -39.9);
-  scene.add(accent, createGate(-7), createGate(7));
+  // Overhead white spotlight pooling on the car
+  const spot = new THREE.SpotLight(0xffffff, 95, 26, Math.PI / 6, 0.7, 1.4);
+  spot.position.set(1.5, 8.5, 2.5);
+  spot.target.position.set(0, 0.4, 0);
+  group.add(spot, spot.target);
+
+  // Accent red fill — subtle rim only, kept low so it doesn't tint the paint
+  const accentFill = new THREE.PointLight(accent, 4, 9, 2);
+  accentFill.position.set(0, 0.7, -3.0);
+  group.add(accentFill);
+
+  // Bright, near-neutral fills so the car body reads clearly from the aisle
+  const frontFill = new THREE.PointLight(0xffffff, 22, 18, 1);
+  frontFill.position.set(1.8, 2.6, 4.6);
+  group.add(frontFill);
+  const sideFill = new THREE.PointLight(0xeef2ff, 15, 18, 1);
+  sideFill.position.set(-3.6, 2.8, 1.4);
+  group.add(sideFill);
+
+  // Cool rim / back light to separate the roof & shoulders from the dark room
+  const rim = new THREE.SpotLight(0xcfe0ff, 140, 22, Math.PI / 4.5, 0.7, 1.3);
+  rim.position.set(0.5, 4.6, -5.5);
+  rim.target.position.set(0, 1.1, 1.5);
+  group.add(rim, rim.target);
+
+  return { group, spot };
 }
 
-function createFallbackCar(): THREE.Group {
+/* ── Procedural fallback car (used only if a GLB fails) ──────────── */
+
+function createProceduralCar(bodyColor: number, accentColor: number, bodyType: Vehicle["bodyType"]): THREE.Group {
   const car = new THREE.Group();
-  const redPaint = new THREE.MeshStandardMaterial({
-    color: 0xd90429,
-    metalness: 0.55,
-    roughness: 0.24,
-  });
-  const glass = new THREE.MeshStandardMaterial({
-    color: 0x202a32,
-    metalness: 0.65,
-    roughness: 0.16,
-  });
-  const tire = new THREE.MeshStandardMaterial({
-    color: 0x17191b,
-    roughness: 0.85,
-  });
-  const wheelMetal = new THREE.MeshStandardMaterial({
-    color: 0xc0c7cc,
-    metalness: 0.9,
-    roughness: 0.25,
-  });
+  const paint = new THREE.MeshStandardMaterial({ color: bodyColor, metalness: 0.7, roughness: 0.2, envMapIntensity: 1.4 });
+  const glass = new THREE.MeshStandardMaterial({ color: 0x0b1018, metalness: 0.6, roughness: 0.1 });
+  const tireMat = new THREE.MeshStandardMaterial({ color: 0x0a0b0d, roughness: 0.9 });
+  const rimMat = new THREE.MeshStandardMaterial({ color: 0xcfd3d8, metalness: 0.95, roughness: 0.18 });
+  const caliperMat = new THREE.MeshStandardMaterial({ color: accentColor, emissive: accentColor, emissiveIntensity: 0.4, roughness: 0.4 });
+  const lightMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 2.4, toneMapped: false });
+  const tailMat = new THREE.MeshStandardMaterial({ color: 0xff1e2d, emissive: 0xff1e2d, emissiveIntensity: 2, toneMapped: false });
 
-  const bodyShape = new THREE.Shape();
-  bodyShape.moveTo(-2.2, 0.15);
-  bodyShape.lineTo(1.95, 0.15);
-  bodyShape.lineTo(2.2, 0.38);
-  bodyShape.lineTo(2.05, 0.65);
-  bodyShape.lineTo(1.42, 0.73);
-  bodyShape.lineTo(0.92, 1.22);
-  bodyShape.lineTo(-0.55, 1.2);
-  bodyShape.lineTo(-1.16, 0.72);
-  bodyShape.lineTo(-2.02, 0.62);
-  bodyShape.closePath();
+  let bodyW = 1.9, bodyH = 0.7, bodyL = 4.4, cabinW = 1.5, cabinH = 0.6, cabinL = 2.0, roofY = 1.3;
+  if (bodyType === "SUV") { bodyH = 1.0; bodyL = 4.8; cabinW = 1.7; cabinH = 0.75; cabinL = 2.6; roofY = 1.75; }
+  else if (bodyType === "Sedan") { bodyL = 4.9; cabinL = 2.3; roofY = 1.4; }
+  else if (bodyType === "EV") { bodyH = 0.66; bodyL = 4.6; cabinH = 0.55; roofY = 1.25; }
 
-  const bodyGeometry = new THREE.ExtrudeGeometry(bodyShape, {
-    depth: 1.68,
-    bevelEnabled: true,
-    bevelSegments: 3,
-    bevelSize: 0.055,
-    bevelThickness: 0.055,
-  });
-  bodyGeometry.translate(0, 0, -0.84);
-  car.add(new THREE.Mesh(bodyGeometry, redPaint));
+  const body = new THREE.Mesh(new THREE.BoxGeometry(bodyW, bodyH, bodyL), paint);
+  body.position.y = bodyH / 2 + 0.15; body.castShadow = true; car.add(body);
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(cabinW, cabinH, cabinL), glass);
+  cabin.position.set(0, bodyH + cabinH / 2 + 0.15, -0.15); cabin.castShadow = true; car.add(cabin);
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(cabinW + 0.08, 0.07, cabinL - 0.2), paint);
+  roof.position.set(0, roofY, -0.15); car.add(roof);
 
-  const canopyShape = new THREE.Shape();
-  canopyShape.moveTo(-0.98, 0.76);
-  canopyShape.lineTo(-0.45, 1.12);
-  canopyShape.lineTo(0.78, 1.14);
-  canopyShape.lineTo(1.16, 0.76);
-  canopyShape.closePath();
-  const canopyGeometry = new THREE.ExtrudeGeometry(canopyShape, {
-    depth: 1.13,
-    bevelEnabled: true,
-    bevelSegments: 2,
-    bevelSize: 0.018,
-    bevelThickness: 0.02,
-  });
-  canopyGeometry.translate(0, 0, -0.565);
-  car.add(new THREE.Mesh(canopyGeometry, glass));
-
-  const tireGeometry = new THREE.CylinderGeometry(0.41, 0.41, 0.24, 24);
-  const hubGeometry = new THREE.CylinderGeometry(0.23, 0.23, 0.255, 24);
-  for (const x of [-1.32, 1.35]) {
-    for (const z of [-0.86, 0.86]) {
-      const wheel = new THREE.Mesh(tireGeometry, tire);
-      wheel.rotation.x = Math.PI / 2;
-      wheel.position.set(x, 0.43, z);
-      car.add(wheel);
-
-      const hub = new THREE.Mesh(hubGeometry, wheelMetal);
-      hub.rotation.x = Math.PI / 2;
-      hub.position.set(x, 0.43, z);
-      car.add(hub);
-    }
+  const wheelGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.28, 28);
+  const rimGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.3, 28);
+  const caliperGeo = new THREE.BoxGeometry(0.12, 0.22, 0.08);
+  const halfW = bodyW / 2 - 0.1, wheelZ = bodyL / 2 - 0.9;
+  for (const [x, z] of [[-halfW, wheelZ], [halfW, wheelZ], [-halfW, -wheelZ], [halfW, -wheelZ]] as [number, number][]) {
+    const wheel = new THREE.Mesh(wheelGeo, tireMat); wheel.rotation.z = Math.PI / 2; wheel.position.set(x, 0.38, z); wheel.castShadow = true; car.add(wheel);
+    const rim = new THREE.Mesh(rimGeo, rimMat); rim.rotation.z = Math.PI / 2; rim.position.set(x, 0.38, z); car.add(rim);
+    const caliper = new THREE.Mesh(caliperGeo, caliperMat); caliper.position.set(x + (x > 0 ? -0.14 : 0.14), 0.38, z); car.add(caliper);
   }
-
-  const headlightMaterial = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    emissive: 0xffe6ca,
-    emissiveIntensity: 1.5,
-  });
-  for (const z of [-0.52, 0.52]) {
-    const headlight = new THREE.Mesh(
-      new THREE.BoxGeometry(0.11, 0.13, 0.36),
-      headlightMaterial,
-    );
-    headlight.position.set(2.17, 0.52, z);
-    car.add(headlight);
+  for (const x of [-0.6, 0.6]) {
+    const h = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.12, 0.08), lightMat); h.position.set(x, bodyH * 0.65, bodyL / 2 + 0.01); car.add(h);
+    const t = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.1, 0.06), tailMat); t.position.set(x, bodyH * 0.7, -bodyL / 2 - 0.01); car.add(t);
   }
-
-  car.position.y = 0.03;
   return car;
 }
 
-export async function initializeShowroomScene(
-  canvas: HTMLCanvasElement,
-  status: HTMLElement,
-): Promise<void> {
-  const isMobile = window.matchMedia("(max-width: 720px)").matches;
-  const cameraPath = cameraKeyframes.map((frame, index) =>
-    isMobile && index >= 2 && index <= 4
-      ? {
-          ...frame,
-          target: frame.target.clone().add(new THREE.Vector3(0, -2, 0)),
-        }
-      : frame,
-  );
-  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let renderer: THREE.WebGLRenderer;
+/* ── Main initialiser ───────────────────────────────────────────── */
 
-  status.hidden = false;
-  status.textContent = "Preparing the interactive showroom.";
+export function createShowroomScene(canvas: HTMLCanvasElement, quality: Quality = "high"): SceneHandle {
+  const isMobile = window.matchMedia("(max-width: 760px)").matches;
+  let useReflector = quality === "high" && !isMobile;
 
-  try {
-    renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: !isMobile,
-      alpha: false,
-      powerPreference: "high-performance",
-    });
-  } catch (error) {
-    console.error("WebGL is not available for the showroom scene.", error);
-    canvas.hidden = true;
-    status.textContent = "This device cannot display the 3D showroom. You can still explore every showroom story by scrolling.";
-    return;
-  }
-
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: quality === "high" && !isMobile,
+    alpha: false,
+    powerPreference: "high-performance",
+  });
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.75));
-  renderer.shadowMap.enabled = !isMobile;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, quality === "high" && !isMobile ? 2 : 1.25));
+  renderer.shadowMap.enabled = quality === "high" && !isMobile;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.1;
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMappingExposure = 1.0;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xffffff);
-  const camera = new THREE.PerspectiveCamera(
-    isMobile ? 60 : 45,
-    window.innerWidth / window.innerHeight,
-    0.1,
-    120,
-  );
-  camera.position.copy(cameraPath[0].position);
-  const lookAtTarget = cameraPath[0].target.clone();
+  scene.background = createGradientTexture();
+  scene.fog = new THREE.FogExp2(0x05050a, 0.008);
 
+  const camera = new THREE.PerspectiveCamera(isMobile ? 64 : 48, window.innerWidth / window.innerHeight, 0.1, 200);
+  camera.position.set(0, 2.9, 24);
+
+  /* Environment reflections (subtle) */
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const roomEnvironment = new RoomEnvironment();
-  const environment = pmrem.fromScene(roomEnvironment, 0.06);
-  scene.environment = environment.texture;
-  roomEnvironment.dispose();
+  const room = new RoomEnvironment();
+  const env = pmrem.fromScene(room, 0.04);
+  scene.environment = env.texture;
+  room.dispose();
   pmrem.dispose();
 
+  /* Ambient / global lighting — kept low for a dark, dramatic room */
   scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+  const hemi = new THREE.HemisphereLight(0xeef2ff, 0x140809, 0.55);
+  scene.add(hemi);
+  const coolFill = new THREE.DirectionalLight(0x8899cc, 0.35);
+  coolFill.position.set(-8, 10, 10);
+  scene.add(coolFill);
 
-  const keyLight = new THREE.SpotLight(0xffffff, 260, 70, Math.PI / 5, 0.35, 1.4);
-  keyLight.position.set(5, 11, 6);
-  keyLight.target.position.set(0, 0.5, -15);
-  keyLight.castShadow = !isMobile;
-  keyLight.shadow.mapSize.set(isMobile ? 512 : 1536, isMobile ? 512 : 1536);
-  keyLight.shadow.bias = -0.0001;
-  scene.add(keyLight, keyLight.target);
+  /* Floor — a real mirror on high quality, glossy dark otherwise */
+  const floorExtent = 160;
+  let reflector: Reflector | null = null;
+  let staticFloor: THREE.Mesh | null = null;
 
-  const rimLight = new THREE.SpotLight(0xd90429, 180, 70, Math.PI / 4, 0.5, 1.6);
-  rimLight.position.set(-7, 5, 4);
-  rimLight.target.position.set(0, 0.8, -20);
-  scene.add(rimLight, rimLight.target);
-
-  const fillLight = new THREE.DirectionalLight(0xe9ecef, 1.2);
-  fillLight.position.set(8, 3, 4);
-  scene.add(fillLight);
-  createShowroomArchitecture(scene);
-
-  const carGroup = new THREE.Group();
-  const fallbackCar = createFallbackCar();
-  carGroup.add(fallbackCar);
-  carGroup.position.z = 0;
-  carGroup.rotation.y = -Math.PI / 2;
-  scene.add(carGroup);
-
-  const cameraProxy: CameraProxy = {
-    px: camera.position.x,
-    py: camera.position.y,
-    pz: camera.position.z,
-    tx: lookAtTarget.x,
-    ty: lookAtTarget.y,
-    tz: lookAtTarget.z,
-  };
-  const progressFill = document.querySelector<HTMLElement>("#showroom-progress-fill");
-  const progressNumber = document.querySelector<HTMLElement>(".showroom-progress__number");
-
-  const render = (): void => {
-    camera.position.set(cameraProxy.px, cameraProxy.py, cameraProxy.pz);
-    lookAtTarget.set(cameraProxy.tx, cameraProxy.ty, cameraProxy.tz);
-    camera.lookAt(lookAtTarget);
-    renderer.render(scene, camera);
-  };
-
-  const master = gsap.timeline({
-    defaults: { ease: "none" },
-    scrollTrigger: {
-      trigger: "#scroll-container",
-      start: "top top",
-      end: "bottom bottom",
-      scrub: prefersReducedMotion ? true : 1.1,
-      invalidateOnRefresh: true,
-      onUpdate: (self) => {
-        const progress = self.progress;
-        if (progressFill) {
-          if (isMobile) {
-            progressFill.style.width = `${(progress * 100).toFixed(1)}%`;
-          } else {
-            progressFill.style.height = `${(progress * 100).toFixed(1)}%`;
-          }
-        }
-        if (progressNumber) {
-          const stage = Math.min(
-            cameraPath.length,
-            Math.floor(progress * (cameraPath.length - 1)) + 1,
-          );
-          progressNumber.textContent = String(stage).padStart(2, "0");
-        }
-        if (prefersReducedMotion) {
-          render();
-        }
-      },
-    },
-  });
-
-  cameraPath.slice(1).forEach((frame, index) => {
-    master.to(cameraProxy, {
-      px: frame.position.x,
-      py: frame.position.y,
-      pz: frame.position.z,
-      tx: frame.target.x,
-      ty: frame.target.y,
-      tz: frame.target.z,
-      duration: 1,
-    }, index);
-  });
-
-  if (!prefersReducedMotion) {
-    gsap.utils.toArray<HTMLElement>(".panel").forEach((panel) => {
-      gsap.fromTo(
-        panel,
-        { autoAlpha: 0, y: 40 },
-        {
-          autoAlpha: 1,
-          y: 0,
-          duration: 0.8,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: panel,
-            start: "top 85%",
-            end: "top 45%",
-            toggleActions: "play none none reverse",
-          },
-        },
+  const addFloor = () => {
+    if (useReflector) {
+      reflector = new Reflector(new THREE.PlaneGeometry(60, floorExtent), {
+        color: 0x0a0a10,
+        textureWidth: Math.min(1024, window.innerWidth),
+        textureHeight: Math.min(1024, window.innerHeight),
+        clipBias: 0.003,
+      });
+      reflector.rotation.x = -Math.PI / 2;
+      reflector.position.set(0, 0, -30);
+      scene.add(reflector);
+      // A faint dark tint plane on top to keep the mirror moody
+      const tint = new THREE.Mesh(
+        new THREE.PlaneGeometry(60, floorExtent),
+        new THREE.MeshBasicMaterial({ color: 0x05050a, transparent: true, opacity: 0.66 }),
       );
-    });
+      tint.rotation.x = -Math.PI / 2;
+      tint.position.set(0, 0.002, -30);
+      scene.add(tint);
+      staticFloor = tint;
+    } else {
+      staticFloor = new THREE.Mesh(
+        new THREE.PlaneGeometry(60, floorExtent),
+        new THREE.MeshStandardMaterial({ color: 0x0a0a0f, metalness: 0.92, roughness: 0.28, envMapIntensity: 1.1 }),
+      );
+      staticFloor.rotation.x = -Math.PI / 2;
+      staticFloor.position.set(0, 0, -30);
+      staticFloor.receiveShadow = true;
+      scene.add(staticFloor);
+    }
+  };
+  addFloor();
 
-    gsap.ticker.add(render);
-  } else {
-    render();
+  /* Red guide strips painting the aisle toward the back */
+  for (const x of [-1.6, 1.6]) {
+    const strip = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.08, floorExtent),
+      new THREE.MeshBasicMaterial({ color: 0xff1e2d, transparent: true, opacity: 0.6, toneMapped: false }),
+    );
+    strip.rotation.x = -Math.PI / 2;
+    strip.position.set(x, 0.014, -30);
+    scene.add(strip);
   }
 
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const requestedModels = new Set<string>();
-  const loadModel = (vehicle: ShowroomModel): void => {
-    if (requestedModels.has(vehicle.id)) {
-      return;
-    }
-    requestedModels.add(vehicle.id);
-    status.textContent = `Loading ${vehicle.name} for the showroom.`;
-    status.hidden = false;
+  /* Entrance portal arch (white, lit) */
+  const portal = new THREE.Group();
+  const portalMat = new THREE.MeshStandardMaterial({ color: 0xf5f5f7, metalness: 0.2, roughness: 0.5 });
+  const pillarGeo = new THREE.BoxGeometry(0.4, 9, 0.6);
+  const pl = new THREE.Mesh(pillarGeo, portalMat); pl.position.set(-4.2, 4.5, 6);
+  const pr = new THREE.Mesh(pillarGeo, portalMat); pr.position.set(4.2, 4.5, 6);
+  const lintel = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.5, 0.6), portalMat); lintel.position.set(0, 9, 6);
+  const portalGlow = new THREE.Mesh(
+    new THREE.BoxGeometry(0.08, 8.6, 0.08),
+    new THREE.MeshStandardMaterial({ color: 0xff1e2d, emissive: 0xff1e2d, emissiveIntensity: 2.2, toneMapped: false }),
+  );
+  portalGlow.position.set(-4.0, 4.5, 6.3);
+  const portalGlow2 = portalGlow.clone(); portalGlow2.position.x = 4.0;
+  portal.add(pl, pr, lintel, portalGlow, portalGlow2);
+  scene.add(portal);
 
-    loader.load(
-      vehicle.source,
-      (gltf) => {
-        const bounds = new THREE.Box3().setFromObject(gltf.scene);
-        const center = bounds.getCenter(new THREE.Vector3());
-        gltf.scene.position.add(
-          new THREE.Vector3(-center.x, -bounds.min.y, vehicle.z - center.z),
-        );
-        gltf.scene.traverse((object) => {
-          if (object instanceof THREE.Mesh) {
-            object.castShadow = !isMobile;
-            object.receiveShadow = !isMobile;
-            const materials = Array.isArray(object.material) ? object.material : [object.material];
-            materials.forEach((material) => {
-              if ("envMapIntensity" in material) {
-                material.envMapIntensity = 1.2;
-              }
-            });
-          }
-        });
-        scene.add(gltf.scene);
-        status.hidden = true;
-        render();
-      },
-      undefined,
-      (error) => {
-        console.error(`Could not load the ${vehicle.name} showroom model.`, error);
-        status.textContent = `${vehicle.name} could not be loaded. You can still browse its details below.`;
-        status.hidden = false;
-      },
-    );
+  /* Neon strips + ceiling baffles down the corridor */
+  for (const z of [0, -14, -28, -42, -56, -66]) {
+    scene.add(createNeonStrip(-6.5, z));
+    scene.add(createNeonStrip(6.5, z));
+    scene.add(createCeilingBaffle(z));
+  }
+
+  /* Cars + podiums */
+  const carMap = new Map<string, THREE.Object3D>();
+  const spinning: THREE.Object3D[] = [];
+  let pending = 0;
+  let loadedCbs: (() => void)[] = [];
+  const fireLoaded = () => { loadedCbs.forEach((cb) => cb()); loadedCbs = []; };
+
+  const draco = new DRACOLoader().setDecoderPath("/draco/");
+  const loader = new GLTFLoader().setDRACOLoader(draco).setMeshoptDecoder(MeshoptDecoder);
+
+  const placeModel = (model: THREE.Object3D, v: Vehicle) => {
+    // Orient first so the car's front faces down the aisle.
+    model.rotation.y = v.modelYaw ?? 0;
+
+    // Normalise scale by the longest dimension, then seat on the podium.
+    const box = new THREE.Box3().setFromObject(model);
+    const size = box.getSize(new THREE.Vector3());
+    const targetLen = v.bodyType === "SUV" ? 4.9 : 4.7;
+    const longest = Math.max(size.x, size.y, size.z) || 1;
+    model.scale.setScalar((v.modelScale ?? 1) * (targetLen / longest));
+
+    const box2 = new THREE.Box3().setFromObject(model);
+    const center = box2.getCenter(new THREE.Vector3());
+    const inner = new THREE.Group();
+    model.position.set(-center.x, -box2.min.y, -center.z);
+    inner.add(model);
+
+    const pivot = new THREE.Group();
+    pivot.add(inner);
+    pivot.position.set(0, 0.33, v.z); // on top of the podium disc
+    pivot.rotation.y = -0.5; // slight 3/4 presentation
+    return pivot;
   };
 
-  gsap.utils.toArray<HTMLElement>(".panel--vehicle").forEach((panel) => {
-    const vehicle = showroomModels.find((model) => model.id === panel.dataset.model);
-    if (!vehicle) {
-      throw new Error(`Unknown showroom model: ${panel.dataset.model ?? "(missing data-model)"}`);
-    }
-    ScrollTrigger.create({
-      trigger: panel,
-      start: "top 100%",
-      once: true,
-      onEnter: () => loadModel(vehicle),
-    });
-  });
+  for (const v of vehicles) {
+    const accent = hexToInt(v.accent);
+    const { group: podium } = createPodium(v.z, accent);
+    scene.add(podium);
 
-  render();
-  status.hidden = true;
+    // Procedural placeholder (shown until the GLB arrives, or if it fails)
+    const placeholder = createProceduralCar(0x111318, accent, v.bodyType);
+    const phPivot = new THREE.Group();
+    placeholder.position.y = 0;
+    phPivot.add(placeholder);
+    phPivot.position.set(0, 0.33, v.z);
+    phPivot.rotation.y = -0.5;
+    scene.add(phPivot);
+    carMap.set(v.id, phPivot);
+    spinning.push(phPivot);
 
-  const handleVisibilityChange = (): void => {
-    if (document.hidden) {
-      gsap.ticker.remove(render);
-    } else if (!prefersReducedMotion) {
-      gsap.ticker.add(render);
-      render();
-    } else {
-      render();
+    if (v.modelUrl) {
+      pending++;
+      loader.load(
+        v.modelUrl,
+        (gltf) => {
+          const model = gltf.scene;
+          model.traverse((o) => {
+            if (o instanceof THREE.Mesh) {
+              o.castShadow = renderer.shadowMap.enabled;
+              o.receiveShadow = false;
+              const m = o.material as THREE.MeshStandardMaterial;
+              if (m && "envMapIntensity" in m) m.envMapIntensity = 0.9;
+            }
+          });
+          const pivot = placeModel(model, v);
+          scene.remove(phPivot);
+          const idx = spinning.indexOf(phPivot);
+          if (idx >= 0) spinning.splice(idx, 1);
+          scene.add(pivot);
+          carMap.set(v.id, pivot);
+          spinning.push(pivot);
+          if (--pending === 0) fireLoaded();
+        },
+        undefined,
+        () => {
+          // keep procedural fallback
+          if (--pending === 0) fireLoaded();
+        },
+      );
     }
+  }
+  if (pending === 0) queueMicrotask(fireLoaded);
+
+  /* ── Post-processing (bloom) ──────────────────────────────────── */
+  const composer = new EffectComposer(renderer);
+  composer.setSize(window.innerWidth, window.innerHeight);
+  composer.setPixelRatio(renderer.getPixelRatio());
+  composer.addPass(new RenderPass(scene, camera));
+  const bloom = new UnrealBloomPass(
+    new THREE.Vector2(window.innerWidth, window.innerHeight),
+    quality === "high" ? 0.28 : 0.18, // strength
+    0.25, // radius
+    0.92, // threshold — only the brightest neon cores bloom, with a tight halo
+  );
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+
+  /* ── Focus / turntable ────────────────────────────────────────── */
+  let focused: THREE.Object3D | null = null;
+
+  const focusVehicle = (vehicleId: string) => {
+    focused = carMap.get(vehicleId) ?? null;
+  };
+  const clearFocus = () => { focused = null; };
+
+  const clock = new THREE.Clock();
+  const render = () => {
+    const dt = Math.min(clock.getDelta(), 0.05);
+    for (const g of spinning) {
+      const base = 0.14;
+      const speed = g === focused ? 0.7 : base;
+      g.rotation.y += dt * speed;
+    }
+    composer.render();
   };
 
-  const handleResize = (): void => {
-    camera.aspect = window.innerWidth / window.innerHeight;
+  /* ── Resize ───────────────────────────────────────────────────── */
+  const onResize = () => {
+    const w = window.innerWidth, h = window.innerHeight;
+    camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(
-      window.devicePixelRatio || 1,
-      window.matchMedia("(max-width: 720px)").matches ? 1.25 : 1.75,
-    ));
-    ScrollTrigger.refresh();
-    render();
+    renderer.setSize(w, h);
+    const mobile = window.matchMedia("(max-width: 760px)").matches;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, useReflector && !mobile ? 2 : 1.25));
+    composer.setSize(w, h);
+    composer.setPixelRatio(renderer.getPixelRatio());
+    bloom.setSize(w, h);
+  };
+  window.addEventListener("resize", onResize);
+
+  const setQuality = (q: Quality) => {
+    const mobile = window.matchMedia("(max-width: 760px)").matches;
+    const next = q === "high" && !mobile;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, next ? 2 : 1.25));
+    renderer.shadowMap.enabled = next;
+    bloom.strength = q === "high" ? 0.28 : 0.18;
+    // Note: the mirror floor is chosen at init for stability; quality mainly
+    // adjusts resolution, shadows, and bloom at runtime.
+    void useReflector;
   };
 
-  document.addEventListener("visibilitychange", handleVisibilityChange);
-  window.addEventListener("resize", handleResize, { passive: true });
-
-  window.addEventListener("pagehide", () => {
-    document.removeEventListener("visibilitychange", handleVisibilityChange);
-    window.removeEventListener("resize", handleResize);
-    gsap.ticker.remove(render);
-    master.kill();
-    ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
-    renderer.dispose();
-    environment.dispose();
-    scene.traverse((object) => {
-      if (object instanceof THREE.Mesh) {
-        object.geometry.dispose();
-        const materials = Array.isArray(object.material) ? object.material : [object.material];
-        materials.forEach((material) => material.dispose());
+  const dispose = () => {
+    window.removeEventListener("resize", onResize);
+    scene.traverse((o) => {
+      if (o instanceof THREE.Mesh) {
+        o.geometry.dispose();
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        mats.forEach((m) => m.dispose());
       }
     });
-  }, { once: true });
+    reflector?.dispose?.();
+    draco.dispose();
+    env.dispose();
+    composer.dispose();
+    renderer.dispose();
+  };
+
+  const onLoaded = (cb: () => void) => {
+    if (pending === 0) cb();
+    else loadedCbs.push(cb);
+  };
+
+  return { scene, camera, renderer, focusVehicle, clearFocus, setQuality, dispose, render, onLoaded };
 }
