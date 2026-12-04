@@ -1,0 +1,143 @@
+---
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/manrope";
+import "../styles/showroom.css";
+
+const siteUrl = "https://xauto.lk/showroom/";
+const title = "3D Luxury Car Showroom | xauto.lk Colombo";
+const description = "Explore a scroll-driven 3D showroom featuring a Range Rover Sport, Porsche Taycan Turbo S, and BMW M5, with a clearly labeled placeholder for the Porsche 911.";
+const shareImage = "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1200&q=84";
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": "https://xauto.lk/#organization", name: "xauto.lk", url: "https://xauto.lk/" },
+    { "@type": "WebPage", "@id": `${siteUrl}#webpage`, url: siteUrl, name: title, description, inLanguage: "en-LK", isPartOf: { "@id": "https://xauto.lk/#website" } },
+  ],
+};
+---
+<!doctype html>
+<html lang="en-LK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f9fa">
+  <meta name="description" content={description}>
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <title>{title}</title>
+  <link rel="canonical" href={siteUrl}>
+  <link rel="icon" href="/favicon.png" type="image/png" sizes="256x256">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="xauto.lk">
+  <meta property="og:url" content={siteUrl}>
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:image" content={shareImage}>
+  <meta property="og:image:alt" content="A bright showroom for luxury and performance cars">
+  <meta property="og:locale" content="en_LK">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content={title}>
+  <meta name="twitter:description" content={description}>
+  <meta name="twitter:image" content={shareImage}>
+  <script type="application/ld+json" set:html={JSON.stringify(structuredData)}></script>
+</head>
+<body class="showroom-page">
+  <div id="showroom-app">
+<header class="showroom-header">
+    <a class="showroom-brand" href="/" aria-label="xauto.lk home"><img src="/xauto-logo.png" alt="xauto.lk" width="348" height="85"></a>
+    <a class="showroom-return" href="/#inventory">Browse inventory</a>
+  </header>
+  <div class="showroom-progress" aria-hidden="true"><span class="showroom-progress__number">01</span><span class="showroom-progress__track"><span id="showroom-progress-fill"></span></span><span class="showroom-progress__label">SHOWROOM</span></div>
+  <p id="showroom-status" class="showroom-status" role="status" aria-live="polite" hidden>Preparing the interactive showroom.</p>
+<!-- 3D stage -->
+  <canvas id="showroom-canvas" aria-hidden="true"></canvas>
+
+  <!-- Scrollable overlay copy -->
+  <main id="scroll-container">
+    <!-- 0 — HERO / THE GATE -->
+    <section class="panel panel--center" data-camera="0">
+      <span class="brand-lockup">xauto<span>.lk</span></span>
+      <span class="eyebrow">Colombo · Performance Division</span>
+      <h1>Enter the<br /><span class="accent">Showroom.</span></h1>
+      <p>
+        A curated collection of luxury and performance cars, presented in a
+        space designed for inspection — not just browsing. Scroll to move
+        through the room.
+      </p>
+      <a class="cta" href="/#inventory">Explore the collection</a>
+    </section>
+
+    <!-- 1 — PORSCHE 911 PLACEHOLDER -->
+    <section class="panel" data-camera="1">
+      <span class="eyebrow">01 — Porsche 911 Carrera GTS</span>
+      <h2>A sculpted GT coupe</h2>
+      <div class="rule"></div>
+      <p>
+        This red coupe is a procedural placeholder, not a Porsche 911 model
+        or an inventory listing. Browse our inventory for verified cars and
+        specifications.
+      </p>
+      <a class="cta cta--ghost" href="/#inventory">Browse verified inventory</a>
+    </section>
+
+    <!-- 2 — RANGE ROVER SPORT -->
+    <section class="panel panel--right panel--vehicle" data-camera="2" data-model="range-rover">
+      <span class="eyebrow">02 — Luxury SUV</span>
+      <h2>Range Rover Sport</h2>
+      <p>
+        A 2023 Range Rover Sport 3D model, presented for exterior exploration.
+        This is a showroom visualization, not a live inventory listing.
+      </p>
+      <dl class="spec-strip" aria-label="Vehicle specifications">
+        <div><dt>Model year</dt><dd>2023</dd></div>
+        <div><dt>Category</dt><dd>Luxury SUV</dd></div>
+        <div><dt>View</dt><dd>3D exterior</dd></div>
+      </dl>
+      <a class="cta cta--ghost" href="/#inventory">Browse current inventory</a>
+    </section>
+
+    <!-- 3 — PORSCHE TAYCAN -->
+    <section class="panel panel--vehicle" data-camera="3" data-model="taycan">
+      <span class="eyebrow">03 — Electric performance</span>
+      <h2>Porsche Taycan Turbo S</h2>
+      <p>
+        Explore the exterior of a Taycan Turbo S 3D model. Contact our team
+        to confirm current availability and vehicle specifications.
+      </p>
+      <a class="cta cta--ghost" href="/#inventory">Browse current inventory</a>
+    </section>
+
+    <!-- 4 — BMW M5 -->
+    <section class="panel panel--right panel--vehicle" data-camera="4" data-model="bmw-m5">
+      <span class="eyebrow">04 — Performance sedan</span>
+      <h2>BMW M5</h2>
+      <p>
+        A 2024 BMW M5 3D model, presented as a showroom visualization. It is
+        not a live inventory listing.
+      </p>
+      <dl class="spec-strip" aria-label="Vehicle model details">
+        <div><dt>Model year</dt><dd>2024</dd></div>
+        <div><dt>Category</dt><dd>Performance sedan</dd></div>
+        <div><dt>View</dt><dd>3D exterior</dd></div>
+      </dl>
+      <a class="cta cta--ghost" href="/#inventory">Browse current inventory</a>
+    </section>
+
+    <!-- 5 — EXIT / CAMERA PULLS BACK -->
+    <section class="panel panel--center" data-camera="5">
+      <span class="eyebrow">05 — The next step</span>
+      <h2>Book a private viewing.</h2>
+      <p>
+        The showroom is best experienced in person. Arrange a visit and we
+        will have the car ready, the lights on, and the details waiting.
+      </p>
+      <a class="cta" href="mailto:hello@xauto.lk?subject=Private%20showroom%20viewing">hello@xauto.lk</a>
+    </section>
+  </main>
+
+  <div class="scroll-hint" aria-hidden="true">Scroll</div>
+
+  <!-- ── 3D + scroll choreography ─────────────────────────────────── -->
+  </div>
+  <script src="../scripts/showroom-3d.ts"></script>
+</body>
+</html>

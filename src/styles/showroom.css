@@ -1,0 +1,310 @@
+/* ── Design tokens ─────────────────────────────────────────────── */
+    #showroom-app {
+      --white: #ffffff;
+      --off-white: #f8f9fa;
+      --crimson: #d90429;
+      --red: #ef233c;
+      --charcoal: #111315;
+      --silver: #c0c7cc;
+      --silver-soft: #e9ecef;
+
+      --font-display: "DM Sans", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "SFMono-Regular", "Roboto Mono", monospace;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #showroom-app, #showroom-app *, #showroom-app *::before, #showroom-app *::after {
+      box-sizing: border-box;
+    }
+
+    #showroom-app {
+      scroll-behavior: smooth;
+      background: var(--white);
+    }
+
+    body.showroom-page {
+      margin: 0;
+      font-family: var(--font-display);
+      color: var(--charcoal);
+      background: var(--white);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── 3D canvas: fixed full‑screen stage ───────────────────────── */
+    #showroom-app #showroom-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+      pointer-events: none; /* copy overlays stay clickable */
+    }
+
+    /* ── Scroll container: creates the scroll distance ─────────────── */
+    #showroom-app #scroll-container {
+      position: relative;
+      z-index: 1;
+      pointer-events: none; /* re‑enable on interactive children */
+    }
+
+    /* ── Overlay panels ────────────────────────────────────────────── */
+    #showroom-app .panel {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(3rem, 10vw, 8rem);
+      pointer-events: auto;
+    }
+
+    #showroom-app .panel--right {
+      align-items: flex-end;
+      text-align: right;
+    }
+
+    #showroom-app .panel--center {
+      align-items: center;
+      text-align: center;
+    }
+
+    /* ── Typography ────────────────────────────────────────────────── */
+    #showroom-app .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--crimson);
+      margin-bottom: 1.5rem;
+    }
+
+    #showroom-app .eyebrow::before {
+      content: "";
+      display: block;
+      width: 2rem;
+      height: 1px;
+      background: var(--crimson);
+    }
+
+    #showroom-app h1, #showroom-app h2, #showroom-app h3 {
+      margin: 0;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 0.95;
+      color: var(--charcoal);
+    }
+
+    #showroom-app h1 {
+      font-size: clamp(3.5rem, 9vw, 8rem);
+      text-transform: uppercase;
+    }
+
+    #showroom-app h2 {
+      font-size: clamp(2.5rem, 6vw, 5rem);
+    }
+
+    #showroom-app h3 {
+      font-size: clamp(1.4rem, 2.4vw, 2rem);
+      letter-spacing: -0.02em;
+    }
+
+    #showroom-app p {
+      max-width: 34rem;
+      margin: 1.5rem 0 0;
+      font-size: clamp(1rem, 1.2vw, 1.15rem);
+      line-height: 1.65;
+      color: #3b4147;
+    }
+
+    #showroom-app .accent {
+      color: var(--crimson);
+    }
+
+    #showroom-app .rule {
+      width: 4rem;
+      height: 3px;
+      background: var(--crimson);
+      margin: 2rem 0 1.5rem;
+    }
+
+    /* ── Buttons / CTAs ────────────────────────────────────────────── */
+    #showroom-app .cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-top: 2.5rem;
+      padding: 0.9rem 1.8rem;
+      border: 1px solid var(--charcoal);
+      background: var(--charcoal);
+      color: var(--white);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.3s var(--ease-out), border-color 0.3s var(--ease-out),
+        color 0.3s var(--ease-out);
+    }
+
+    #showroom-app .cta:hover, #showroom-app .cta:focus-visible {
+      background: var(--crimson);
+      border-color: var(--crimson);
+      color: var(--white);
+      outline: none;
+    }
+
+    #showroom-app .cta--ghost {
+      background: transparent;
+      color: var(--charcoal);
+    }
+
+    #showroom-app .cta--ghost:hover, #showroom-app .cta--ghost:focus-visible {
+      background: var(--charcoal);
+      color: var(--white);
+    }
+
+    /* ── Hero lockup ───────────────────────────────────────────────── */
+    #showroom-app .brand-lockup {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--charcoal);
+      margin-bottom: 2rem;
+    }
+
+    #showroom-app .brand-lockup span {
+      color: var(--crimson);
+    }
+
+    /* ── Spec strip ────────────────────────────────────────────────── */
+    #showroom-app .spec-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2.5rem;
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--silver-soft);
+      list-style: none;
+    }
+
+    #showroom-app .spec-strip > div {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    #showroom-app .spec-strip dt {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #6c757d;
+    }
+
+    #showroom-app .spec-strip dd {
+      margin: 0;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--charcoal);
+    }
+
+    /* ── Progress / scroll hint ────────────────────────────────────── */
+    #showroom-app .scroll-hint {
+      position: fixed;
+      left: 50%;
+      bottom: 2rem;
+      transform: translateX(-50%);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #6c757d;
+      pointer-events: none;
+    }
+
+    #showroom-app .scroll-hint::after {
+      content: "";
+      display: block;
+      width: 1px;
+      height: 2.5rem;
+      background: linear-gradient(to bottom, var(--crimson), transparent);
+      animation: pulse 1.8s var(--ease-out) infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.3; transform: scaleY(0.6); }
+      50% { opacity: 1; transform: scaleY(1); }
+    }
+
+    /* ── Responsive tweaks ─────────────────────────────────────────── */
+    @media (max-width: 720px) {
+      #showroom-app .panel {
+        padding: 2.5rem 1.5rem;
+        justify-content: flex-end;
+        padding-bottom: 4rem;
+      }
+
+      #showroom-app .panel--right {
+        align-items: flex-start;
+        text-align: left;
+      }
+
+      #showroom-app .spec-strip {
+        gap: 1.5rem;
+      }
+
+      #showroom-app .scroll-hint {
+        display: none;
+      }
+    }
+
+    /* ── Reduced motion ────────────────────────────────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+      #showroom-app {
+        scroll-behavior: auto;
+      }
+      #showroom-app .scroll-hint::after {
+        animation: none;
+      }
+    }
+
+
+/* Route-specific shell for the immersive showroom. */
+body.showroom-page { margin: 0; min-height: 100%; overflow-x: hidden; }
+#showroom-app { position: relative; min-height: 100vh; overflow: clip; background: #fff; isolation: isolate; }
+#showroom-app #showroom-canvas { z-index: 0; }
+#showroom-app #scroll-container { z-index: 1; }
+#showroom-app .showroom-header { position: fixed; z-index: 3; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; min-height: 72px; padding: 0 clamp(1.25rem, 5vw, 4rem); border-bottom: 1px solid rgba(17, 19, 21, .08); background: rgba(255,255,255,.82); backdrop-filter: blur(12px); }
+#showroom-app .showroom-brand { display: inline-flex; align-items: center; }
+#showroom-app .showroom-brand img { display: block; width: clamp(120px, 13vw, 160px); height: auto; }
+#showroom-app .showroom-return { display: inline-flex; align-items: center; gap: .65rem; color: #3b4147; font: 600 .68rem var(--font-mono); letter-spacing: .1em; text-decoration: none; text-transform: uppercase; }
+#showroom-app .showroom-return:hover { color: var(--crimson); }
+#showroom-app .showroom-progress { position: fixed; z-index: 3; top: 50%; right: clamp(12px, 2.2vw, 30px); display: flex; flex-direction: column; align-items: center; gap: .7rem; color: #6c757d; font: 600 .57rem var(--font-mono); letter-spacing: .14em; transform: translateY(-50%); writing-mode: vertical-rl; }
+#showroom-app .showroom-progress__number { color: var(--crimson); }
+#showroom-app .showroom-progress__track { position: relative; width: 1px; height: 75px; background: #dfe2e4; }
+#showroom-app #showroom-progress-fill { position: absolute; inset: 0 0 auto; width: 100%; height: 0; background: var(--crimson); transform-origin: top; }
+#showroom-app .showroom-status { position: fixed; z-index: 4; right: 1rem; bottom: 1rem; max-width: 22rem; margin: 0; padding: .8rem 1rem; color: var(--charcoal); background: #fff; box-shadow: 0 8px 32px rgba(17,19,21,.14); font: 500 .75rem var(--font-display); }
+#showroom-app .showroom-status[hidden] { display: none; }
+#showroom-app .spec-strip { padding-left: 0; }
+@media (max-width: 720px) {
+  #showroom-app .showroom-header { min-height: 64px; }
+  #showroom-app .showroom-return { font-size: .56rem; }
+  #showroom-app .showroom-progress { top: auto; right: 1rem; bottom: 1rem; flex-direction: row; writing-mode: horizontal-tb; transform: none; }
+  #showroom-app .showroom-progress__track { width: 58px; height: 1px; }
+  #showroom-app #showroom-progress-fill { width: 0; height: 100%; transform: none; }
+}
