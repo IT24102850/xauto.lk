@@ -11,9 +11,9 @@ test("the showroom journey is server-rendered and search-indexable", () => {
   const html = readOutput("showroom/index.html");
   assert.match(html, /<html lang="en-LK">/);
   assert.match(html, /<title>3D Luxury Car Showroom \| xauto\.lk Colombo<\/title>/);
-  assert.match(html, /<meta name="description" content="Explore a scroll-driven 3D showroom/);
+  assert.match(html, /<meta name="description" content="Scroll through a cinematic red-and-white 3D showroom/);
   assert.match(html, /<link rel="canonical" href="https:\/\/xauto\.lk\/showroom\/">/);
-  assert.match(html, /<h1>Enter the<br\s*\/?><span class="accent">Showroom\.<\/span><\/h1>/);
+  assert.match(html, /<h1>Discover the<br\s*\/?><span class="accent">future of driving\.<\/span><\/h1>/);
   assert.match(html, /procedural placeholder, not a Porsche 911 model/);
   assert.match(html, /Range Rover Sport/);
   assert.match(html, /Porsche Taycan Turbo S/);
@@ -50,7 +50,9 @@ test("the scene code, model decoder, and optimized vehicle models are bundled lo
   assert.match(bundledJavaScript, /WebGLRenderer/);
   assert.match(bundledJavaScript, /ScrollTrigger/);
   assert.match(bundledJavaScript, /MeshoptDecoder/);
-  assert.match(bundledJavaScript, /ExtrudeGeometry/);
+  const sceneSource = readFileSync(new URL("../src/scripts/showroom-scene.ts", import.meta.url), "utf8");
+  assert.match(sceneSource, /function createProceduralCar/);
+  assert.match(sceneSource, /new THREE\.BoxGeometry\(bodyW, bodyH, bodyL\)/);
   assert.doesNotMatch(bundledJavaScript, /cdn\.jsdelivr\.net\/npm\/three/);
   assert.doesNotMatch(bundledJavaScript, /threejs\.org\/examples\/models\/gltf\/ferrari\.glb/);
 

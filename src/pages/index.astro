@@ -69,9 +69,10 @@ const structuredData = {
 <header class="site-header">
   <a class="brand" href="#home" aria-label="xauto.lk home"><img src="/xauto-logo.png" alt="" width="737" height="170"></a>
   <nav class="main-nav" id="main-nav" aria-label="Main navigation">
-    <a href="#home">Home</a><a href="#experience">About us</a><a href="#inventory">Collection</a><a href="/showroom/">3D showroom</a><a href="#contact">Contact</a>
+    <a href="#home">Home</a><a href="#experience">About us</a><a href="#inventory">Collection</a><a href="/marketplace/">Browse all cars</a><a href="/showroom/">3D showroom</a><a href="/auth/">Sign in / vendor</a><a href="#contact">Contact</a>
   </nav>
   <div class="header-right">
+    <a class="link-btn" href="/auth/">Sign in</a>
     <button class="link-btn" type="button" data-inquiry>Enquire</button>
     <a class="btn btn-red btn-sm" href="/showroom/">Enter showroom</a>
     <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav">☰</button>
@@ -89,7 +90,7 @@ const structuredData = {
         <p class="kicker">Sri Lanka's performance car store</p>
         <h1 id="hero-title">Find your<br><span>next drive.</span></h1>
         <p class="lede">A considered collection of exceptional cars, curated for the way you want to feel behind the wheel.</p>
-        <div class="actions"><a class="btn btn-red" href="#inventory">Explore cars</a><a class="btn btn-line" href="/showroom/">Enter the 3D showroom</a></div>
+        <div class="actions"><a class="btn btn-red" href="/marketplace/">Explore cars</a><a class="btn btn-line" href="/showroom/">Enter the 3D showroom</a></div>
       </div>
       <div class="floats">
         <div class="float f1" data-depth="1.4"><h3>Top speed</h3><dl><dt>Taycan Turbo S</dt><dd>260 km/h</dd></dl><button type="button" data-car="taycan">View car</button></div>
@@ -106,7 +107,7 @@ const structuredData = {
     <h2 class="center-title reveal" id="inventory-title">Made to move <span>you.</span></h2>
     <div class="filter-row" role="group" aria-label="Filter cars by category">
       <button class="filter-chip" type="button" data-filter="all" aria-pressed="true">All</button><button class="filter-chip" type="button" data-filter="suv" aria-pressed="false">SUVs</button><button class="filter-chip" type="button" data-filter="sedan" aria-pressed="false">Sedans</button><button class="filter-chip" type="button" data-filter="performance" aria-pressed="false">Performance</button><button class="filter-chip" type="button" data-filter="electric" aria-pressed="false">Electric</button>
-      <span class="inventory-count" aria-live="polite">Showing 6 considered choices</span>
+      <span class="inventory-count" aria-live="polite">Showing {collection.length} considered choices</span>
     </div>
     <div class="vehicle-grid">
       {collection.map((car) => (
@@ -131,7 +132,7 @@ const structuredData = {
       <a class="btn btn-white" href="/showroom/">Explore the showroom</a>
     </div>
     <div class="viewer" id="viewer">
-      <div class="viewer-bar" role="group" aria-label="Choose car"><button type="button" class="filter-chip-lite" data-model="ferrari" aria-pressed="true">Ferrari</button><button type="button" class="filter-chip-lite" data-model="taycan" aria-pressed="false">Porsche</button><button type="button" class="filter-chip-lite" data-model="bmw-m5" aria-pressed="false">BMW</button><button type="button" class="filter-chip-lite" data-model="range-rover" aria-pressed="false">Range Rover</button></div>
+      <div class="viewer-bar" role="group" aria-label="Choose car"><button type="button" class="filter-chip-lite" data-model="ferrari" aria-pressed="true">Ferrari</button><button type="button" class="filter-chip-lite" data-model="taycan" aria-pressed="false">Porsche</button><button type="button" class="filter-chip-lite" data-model="range-rover" aria-pressed="false">Range Rover</button><button type="button" class="filter-chip-lite" data-model="corvette" aria-pressed="false">Corvette</button><button type="button" class="filter-chip-lite" data-model="model-3" aria-pressed="false">Tesla</button><button type="button" class="filter-chip-lite" data-model="bmw-m5-cs" aria-pressed="false">M5 CS</button></div>
       <div class="viewer-stage"><canvas aria-label="Interactive 3D car. Drag to rotate."></canvas><p class="viewer-status" role="status">Loading 3D studio…</p></div>
       <div class="viewer-tools">
         <div class="paints" role="group" aria-label="Paint colour"><span>Paint</span><button type="button" class="swatch" data-paint="11862028" style="--c:#b5000c" aria-label="Racing red" title="Racing red" aria-pressed="false"></button><button type="button" class="swatch" data-paint="1052949" style="--c:#101115" aria-label="Jet black" title="Jet black" aria-pressed="false"></button><button type="button" class="swatch" data-paint="15330030" style="--c:#e9eaee" aria-label="Pearl white" title="Pearl white" aria-pressed="false"></button><button type="button" class="swatch" data-paint="864102" style="--c:#0d2f66" aria-label="Deep blue" title="Deep blue" aria-pressed="false"></button><button type="button" class="swatch" data-paint="8225676" style="--c:#7d838c" aria-label="Silver" title="Silver" aria-pressed="false"></button></div>
@@ -161,6 +162,7 @@ const structuredData = {
   <a class="brand" href="#home" aria-label="xauto.lk home"><img src="/xauto-logo.png" alt="" width="737" height="170"></a>
   <nav aria-label="Footer navigation"><a href="#inventory">The collection</a><a href="/showroom/">3D showroom</a><a href="#contact">Contact</a></nav>
   <span>© {currentYear} xauto.lk</span>
+  <a href="/auth/">Vendor / site owner demo access</a>
 </footer>
 
   <div class="dialog-backdrop" id="vehicle-backdrop" aria-hidden="true">

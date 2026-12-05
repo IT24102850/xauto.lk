@@ -1,0 +1,25 @@
+---
+import DemoLayout from "../../layouts/DemoLayout.astro";
+---
+<DemoLayout title="Site owner console" description="Review demo marketplace vendors, listings, orders, leads and users.">
+  <section class="dashboard-wrap" data-required-role="admin" hidden>
+    <div class="dashboard-heading">
+      <div><p class="eyebrow">Site owner console · Demo</p><h1>Marketplace <span>overview.</span></h1><p class="muted">Moderate the sample marketplace and manage demo records.</p></div>
+      <button class="button button-outline" type="button" data-sign-out>Sign out</button>
+    </div>
+    <div class="dashboard-stat-grid" id="admin-stats"></div>
+    <div class="dashboard-layout">
+      <nav class="dashboard-tabs" aria-label="Admin console sections">
+        <button class="dashboard-tab active" type="button" data-admin-tab="overview" aria-current="page">Overview</button>
+        <button class="dashboard-tab" type="button" data-admin-tab="vendors">Vendor review</button>
+        <button class="dashboard-tab" type="button" data-admin-tab="listings">Listing moderation</button>
+        <button class="dashboard-tab" type="button" data-admin-tab="orders">Orders</button>
+        <button class="dashboard-tab" type="button" data-admin-tab="inquiries">Inquiries</button>
+        <button class="dashboard-tab" type="button" data-admin-tab="people">Customers & vendors</button>
+        <button class="dashboard-tab" type="button" data-admin-tab="settings">Settings</button>
+      </nav>
+      <section class="dashboard-panel" id="admin-panel" aria-live="polite"></section>
+    </div>
+  </section>
+  <script>import "../../scripts/admin-dashboard.ts";</script>
+</DemoLayout>

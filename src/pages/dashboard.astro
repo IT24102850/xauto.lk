@@ -1,0 +1,9 @@
+---
+import DemoLayout from "../layouts/DemoLayout.astro";
+---
+<DemoLayout title="Demo dashboard" description="Redirect to your xauto.lk demo workspace.">
+  <section class="auth-wrap"><div class="auth-card"><h1>Opening your <span>workspace.</span></h1><p id="dashboard-status" role="status">Checking your local demo session…</p><a class="button button-red" href="/auth/">Sign in</a></div></section>
+  <script>
+    import "../scripts/demo-dashboard.ts";
+  </script>
+</DemoLayout>

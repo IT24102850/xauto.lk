@@ -317,7 +317,7 @@ export function createShowroomScene(canvas: HTMLCanvasElement, quality: Quality 
   scene.add(portal);
 
   /* Neon strips + ceiling baffles down the corridor */
-  for (const z of [0, -14, -28, -42, -56, -66]) {
+  for (const z of [0, -14, -28, -42, -56, -70, -84, -98]) {
     scene.add(createNeonStrip(-6.5, z));
     scene.add(createNeonStrip(6.5, z));
     scene.add(createCeilingBaffle(z));
@@ -338,13 +338,13 @@ export function createShowroomScene(canvas: HTMLCanvasElement, quality: Quality 
     model.rotation.y = v.modelYaw ?? 0;
 
     // Normalise scale by the longest dimension, then seat on the podium.
-    const box = new THREE.Box3().setFromObject(model);
+    const box = new THREE.Box3().setFromObject(model, true);
     const size = box.getSize(new THREE.Vector3());
     const targetLen = v.bodyType === "SUV" ? 4.9 : 4.7;
     const longest = Math.max(size.x, size.y, size.z) || 1;
     model.scale.setScalar((v.modelScale ?? 1) * (targetLen / longest));
 
-    const box2 = new THREE.Box3().setFromObject(model);
+    const box2 = new THREE.Box3().setFromObject(model, true);
     const center = box2.getCenter(new THREE.Vector3());
     const inner = new THREE.Group();
     model.position.set(-center.x, -box2.min.y, -center.z);

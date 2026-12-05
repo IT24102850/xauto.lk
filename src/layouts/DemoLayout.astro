@@ -1,0 +1,52 @@
+---
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/manrope";
+import "../styles/global.css";
+import "../styles/marketplace.css";
+interface Props { title: string; description?: string; }
+const { title, description = "Explore the xauto.lk car marketplace demo." } = Astro.props;
+---
+<!doctype html>
+<html lang="en-LK">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b0c0f">
+    <meta name="description" content={description}>
+    <title>{title} | xauto.lk</title>
+    <link rel="icon" href="/favicon.png" type="image/png">
+  </head>
+  <body class="marketplace-page">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="market-header">
+      <a class="market-brand" href="/" aria-label="xauto.lk home"><img src="/xauto-logo.png" alt="xauto.lk" width="173" height="40"></a>
+      <nav class="market-nav" id="market-nav" aria-label="Main navigation">
+        <a href="/marketplace/">Browse cars</a>
+        <a href="/showroom/">3D showroom</a>
+        <a href="/vendor/">Vendor desk</a>
+      </nav>
+      <div class="market-header-actions">
+        <a class="market-link" href="/auth/">Sign in</a>
+        <button class="market-menu" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="market-nav">☰</button>
+      </div>
+    </header>
+    <aside class="demo-notice" role="note">
+      <strong>Demo only</strong> — accounts and changes live in this browser. This is not real authentication or authorization. Use fictional details only; browser storage is inspectable.
+    </aside>
+    <main id="main-content"><slot /></main>
+    <footer class="market-footer">
+      <a href="/">xauto.lk</a>
+      <span>Illustrative vehicle and account data · Not a live store</span>
+      <a href="/showroom/">Explore the 3D showroom</a>
+    </footer>
+    <script>
+      const menu = document.querySelector<HTMLButtonElement>(".market-menu");
+      const nav = document.querySelector<HTMLElement>(".market-nav");
+      menu?.addEventListener("click", () => {
+        const open = menu.getAttribute("aria-expanded") !== "true";
+        menu.setAttribute("aria-expanded", String(open));
+        nav?.classList.toggle("open", open);
+      });
+    </script>
+  </body>
+</html>

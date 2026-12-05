@@ -9,8 +9,8 @@ const title = "3D Luxury Car Showroom | xauto.lk Colombo";
 const description =
   "Scroll through a cinematic red-and-white 3D showroom. Inspect luxury and performance cars in 360°, filter the catalogue, and reserve a private viewing at xauto.lk.";
 const siteUrl = "https://xauto.lk/showroom/";
-const lkr = (n: number) => `LKR ${n.toLocaleString("en-LK")}`;
-const sides = ["card--right", "card--left", "card--right", "card--left"];
+const lkr = (n: number) => (n > 0 ? `LKR ${n.toLocaleString("en-LK")}` : "Price on request");
+const sides = ["card--right", "card--left"];
 ---
 <!doctype html>
 <html lang="en-LK">
@@ -130,9 +130,9 @@ const sides = ["card--right", "card--left", "card--right", "card--left"];
       ))}
 
       <!-- Final station — Inventory + Reserve -->
-      <section class="panel" data-camera="5" id="inventory">
+      <section class="panel" data-camera={vehicles.length + 1} id="inventory">
         <div class="card card--center card--wide">
-          <span class="eyebrow">06 — Curated inventory</span>
+          <span class="eyebrow">{`0${vehicles.length + 1} — Curated inventory`}</span>
           <h2>Find your next car.</h2>
           <p>Filter the full xauto.lk catalogue, then reserve a private viewing in Colombo.</p>
 

@@ -1,0 +1,50 @@
+---
+import DemoLayout from "../layouts/DemoLayout.astro";
+---
+<DemoLayout title="Demo account access" description="Sign in to a demo vendor or site-owner workspace, or create a vendor-only demo account.">
+  <section class="auth-wrap">
+    <div class="auth-intro">
+      <p class="eyebrow">A guided local demo</p>
+      <h1>Good cars.<br><span>Good business.</span></h1>
+      <p>Explore both sides of the xauto.lk marketplace with temporary browser-based demo accounts.</p>
+      <div class="demo-credentials">
+        <h2>Ready-to-use demo accounts</h2>
+        <p><strong>Vendor</strong><br><code>vendor@xauto.lk</code> · <code>vendor-demo</code></p>
+        <p><strong>Site owner / admin</strong><br><code>admin@xauto.lk</code> · <code>owner-demo</code></p>
+        <p class="muted">These are public demo credentials, not private or secure accounts.</p>
+      </div>
+    </div>
+    <div class="auth-card">
+      <div class="auth-tabs" role="tablist" aria-label="Account action">
+        <button type="button" class="auth-tab active" role="tab" id="login-tab" aria-selected="true" aria-controls="login-panel">Sign in</button>
+        <button type="button" class="auth-tab" role="tab" id="signup-tab" aria-selected="false" aria-controls="signup-panel">Vendor sign up</button>
+      </div>
+      <section id="login-panel" role="tabpanel" aria-labelledby="login-tab">
+        <h2>Welcome back</h2><p class="muted">Use one of the demo accounts above.</p>
+        <form id="login-form" class="stack-form">
+          <label>Email<input name="email" type="email" autocomplete="username" required></label>
+          <label>Demo password<input name="password" type="password" autocomplete="current-password" required></label>
+          <button class="button button-red" type="submit">Sign in to demo</button>
+          <p class="form-message" id="login-message" role="status" aria-live="polite"></p>
+        </form>
+        <div class="demo-shortcuts">
+          <button type="button" class="button button-outline" data-demo-login="vendor">Enter vendor demo</button>
+          <button type="button" class="button button-outline" data-demo-login="admin">Enter admin demo</button>
+        </div>
+      </section>
+      <section id="signup-panel" role="tabpanel" aria-labelledby="signup-tab" hidden>
+        <h2>Join as a vendor</h2><p class="muted">Public registration only creates a vendor profile. Admin accounts cannot be created here.</p>
+        <form id="signup-form" class="stack-form">
+          <label>Your name<input name="name" autocomplete="name" required minlength="2"></label>
+          <label>Dealership name<input name="vendorName" autocomplete="organization" required minlength="2"></label>
+          <label>Work email<input name="email" type="email" autocomplete="email" required></label>
+          <label>Demo password<input name="password" type="password" autocomplete="new-password" required minlength="4"></label>
+          <button class="button button-red" type="submit">Create vendor demo account</button>
+          <p class="form-message" id="signup-message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+      <p class="auth-footnote">Demo only: role checks and data are simulated in this browser. Do not enter real passwords or sensitive data.</p>
+    </div>
+  </section>
+  <script>import "../scripts/auth.ts";</script>
+</DemoLayout>

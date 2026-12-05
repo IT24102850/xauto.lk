@@ -3,7 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 
-export type CarId = "taycan" | "ferrari" | "bmw-m5" | "range-rover";
+export type CarId = "taycan" | "ferrari" | "range-rover" | "corvette" | "model-3" | "bmw-m5-cs";
 type Role = "paint" | "seat" | "seat2" | "carpet" | "glass" | "chrome" | "tyre";
 
 export interface CarSpec { name: string; url: string; length: number; paint: number; seat?: number; roles: Partial<Record<Role, RegExp>> }
@@ -13,8 +13,11 @@ export const CARS: Record<CarId, CarSpec> = {
     roles: { paint: /^por_taycan_paint$/, seat: /^por_taycan_leather[12]$/, seat2: /^por_taycan_(alcantara|cloth)$/, carpet: /^generic_carpet$/, glass: /^generic_windows_2$/, tyre: /^generic_(tyre|tread)$/ } },
   ferrari: { name: "Ferrari 458 Spider", url: "/models/ferrari.glb", length: 4.7, paint: 0xb5000c, seat: 0xa9693a,
     roles: { paint: /^Body_Color$/, seat: /^(Leather|Leather_red)$/, seat2: /^Interior_light$/, carpet: /^Carpet$/, glass: /^Glass_Gray$/, chrome: /^metal_(chrome|gray)$/, tyre: /^Tires$/ } },
-  "bmw-m5": { name: "BMW M5", url: "/models/bmw-m5.glb", length: 4.8, paint: 0x0d2f66, roles: { paint: /^PaletteMaterial001$/ } },
   "range-rover": { name: "Range Rover Sport", url: "/models/range-rover-sport.glb", length: 4.9, paint: 0, roles: {} },
+  corvette: { name: "Chevrolet Corvette Stingray", url: "/models/corvette-c7.glb", length: 4.49, paint: 0xc3101b, roles: { paint: /^CarpaintMain$/ } },
+  "model-3": { name: "Tesla Model 3", url: "/models/tesla-model-3.glb", length: 4.69, paint: 0xe9eaee, seat: 0x17171a,
+    roles: { paint: /^primary$/, seat: /^Seat_Leather_white\.0$/, carpet: /^Carpet\.0$/ } },
+  "bmw-m5-cs": { name: "BMW M5 CS", url: "/models/bmw-m5-cs.glb", length: 4.97, paint: 0x1b3a26, roles: { paint: /^body$/ } },
 };
 
 /** Photo-studio surroundings: dark room with large softboxes, which give paint its long highlights. */
@@ -94,9 +97,9 @@ export async function loadCar(id: CarId, renderer: THREE.WebGLRenderer) {
     o.material = m;
   });
 
-  const size = new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3());
+  const size = new THREE.Box3().setFromObject(model, true).getSize(new THREE.Vector3());
   model.scale.multiplyScalar(spec.length / Math.max(size.x, size.z));
-  const box = new THREE.Box3().setFromObject(model);
+  const box = new THREE.Box3().setFromObject(model, true);
   const c = box.getCenter(new THREE.Vector3());
   model.position.x -= c.x; model.position.z -= c.z; model.position.y -= box.min.y;
   const fit = box.getSize(new THREE.Vector3());
