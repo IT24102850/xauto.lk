@@ -4,6 +4,8 @@ export default defineConfig({
   output: "static",
   site: "https://xauto.lk",
   vite: {
+    // Local dev: forward /api to the Express backend (same-origin, so auth cookies just work).
+    server: { proxy: { "/api": { target: process.env.API_PROXY ?? "http://localhost:4000", changeOrigin: false } } },
     build: {
       rolldownOptions: {
         output: {

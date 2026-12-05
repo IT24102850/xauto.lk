@@ -1,0 +1,39 @@
+---
+import AuthLayout from "../layouts/AuthLayout.astro";
+---
+<AuthLayout title="Create an account" description="Create a buyer account or register your dealership on xauto.lk."
+  kicker="Join xauto.lk" headline="Good cars." accent="Good business." lede="Buyers keep track of enquiries and viewings. Dealerships get a full workspace: inventory, CRM, test drives, sales, invoices and an AI assistant.">
+  <h2>Create your account</h2>
+  <p class="sub">Already have one? <a href="/signin/">Sign in</a></p>
+  <form class="form" id="auth-form" data-auth="signup" novalidate>
+    <div class="seg" role="radiogroup" aria-label="Account type">
+      <label><input type="radio" name="accountType" value="customer" checked><span>I'm buying<small>Enquire and book viewings</small></span></label>
+      <label><input type="radio" name="accountType" value="vendor"><span>I'm a dealer<small>List and sell your stock</small></span></label>
+    </div>
+    <div class="alert error" role="alert" hidden data-alert></div>
+    <label class="field"><span>Full name</span><input name="name" autocomplete="name" required minlength="2" placeholder="Nimal Perera"><small class="err" data-err="name"></small></label>
+    <div class="grid2">
+      <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" inputmode="email" required placeholder="you@example.com"><small class="err" data-err="email"></small></label>
+      <label class="field"><span>Mobile <em style="font-style:normal;color:#6c7280;font-weight:500">(optional)</em></span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+94 77 123 4567"><small class="err" data-err="phone"></small></label>
+    </div>
+    <fieldset class="dealer-only" data-dealer hidden>
+      <p>Your dealership is reviewed by our team before your listings go live. You can set up your workspace in the meantime.</p>
+      <label class="field"><span>Dealership name</span><input name="dealership.name" autocomplete="organization" placeholder="Colombo Prestige Motors"><small class="err" data-err="dealership.name"></small></label>
+      <div class="grid2">
+        <label class="field"><span>City</span><input name="dealership.city" autocomplete="address-level2" placeholder="Colombo"></label>
+        <label class="field"><span>Business reg. no.</span><input name="dealership.registrationNo" placeholder="PV 00123456"></label>
+      </div>
+    </fieldset>
+    <label class="field"><span>Password</span>
+      <div class="pw"><input name="password" type="password" autocomplete="new-password" required minlength="10" placeholder="At least 10 characters" aria-describedby="pw-rules"><button type="button" data-reveal aria-label="Show password">Show</button></div>
+      <div class="meter" data-meter data-score="0" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <ul class="rules" id="pw-rules" data-rules><li data-rule="len">10+ characters</li><li data-rule="mix">Letters and numbers</li><li data-rule="case">Upper and lower case</li><li data-rule="sym">A symbol</li></ul>
+      <small class="caps" data-caps hidden>Caps Lock is on</small><small class="err" data-err="password"></small>
+    </label>
+    <label class="field"><span>Confirm password</span><input name="confirm" type="password" autocomplete="new-password" required placeholder="Type it again"><small class="err" data-err="confirm"></small></label>
+    <label class="check"><input type="checkbox" name="acceptTerms" required><span>I agree to the xauto.lk terms of use and privacy policy, and to being contacted about my enquiries.</span></label>
+    <small class="err" data-err="acceptTerms"></small>
+    <button class="submit" type="submit">Create account</button>
+  </form>
+  <script>import "../scripts/auth-forms.ts";</script>
+</AuthLayout>

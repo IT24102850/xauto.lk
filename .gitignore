@@ -3,3 +3,8 @@ dist/
 .astro/
 .DS_Store
 .local-assets/
+
+# secrets
+.env
+.env.*
+!.env.example

@@ -1,25 +1,83 @@
 ---
-import DemoLayout from "../../layouts/DemoLayout.astro";
+import ConsoleLayout, { type Section } from "../../layouts/ConsoleLayout.astro";
+const sections: Section[] = [
+  { id: "overview", label: "Overview", icon: "overview" },
+  { id: "approvals", label: "Approvals", icon: "check", count: true },
+  { id: "dealers", label: "Dealers", icon: "dealer" },
+  { id: "listings", label: "Listings", icon: "car" },
+  { id: "leads", label: "Leads", icon: "inbox", count: true },
+  { id: "users", label: "Users", icon: "user" },
+  { id: "finance", label: "Sales & invoices", icon: "invoice" },
+  { id: "agent", label: "AI agent", icon: "ai", count: true },
+  { id: "audit", label: "Audit log", icon: "audit" },
+  { id: "settings", label: "Settings", icon: "settings" },
+  { id: "team-link", label: "Admin team & security", icon: "team", href: "/admin/team/" },
+];
 ---
-<DemoLayout title="Site owner console" description="Review demo marketplace vendors, listings, orders, leads and users.">
-  <section class="dashboard-wrap" data-required-role="admin" hidden>
-    <div class="dashboard-heading">
-      <div><p class="eyebrow">Site owner console · Demo</p><h1>Marketplace <span>overview.</span></h1><p class="muted">Moderate the sample marketplace and manage demo records.</p></div>
-      <button class="button button-outline" type="button" data-sign-out>Sign out</button>
+<ConsoleLayout title="Admin console" role="Admin console" sections={sections} agent>
+  <section class="deck" id="overview">
+    <div class="deck-head"><div><span class="eyebrow">Marketplace</span><h2>Overview</h2><p>Everything sold through xauto.lk dealers, and what's waiting on you.</p></div></div>
+    <div class="kpis" data-kpis><div class="kpi"><div class="skeleton"></div></div><div class="kpi"><div class="skeleton"></div></div><div class="kpi"><div class="skeleton"></div></div><div class="kpi"><div class="skeleton"></div></div></div>
+    <div class="grid g-3-1" style="margin-top:16px">
+      <div class="slab"><div class="card-title"><h3>GMV and commission</h3><small>Last 12 months · LKR</small></div><div data-chart-gmv></div></div>
+      <div class="slab"><div class="card-title"><h3>Top dealers</h3><small>GMV · last 3 months</small></div><div data-top></div></div>
     </div>
-    <div class="dashboard-stat-grid" id="admin-stats"></div>
-    <div class="dashboard-layout">
-      <nav class="dashboard-tabs" aria-label="Admin console sections">
-        <button class="dashboard-tab active" type="button" data-admin-tab="overview" aria-current="page">Overview</button>
-        <button class="dashboard-tab" type="button" data-admin-tab="vendors">Vendor review</button>
-        <button class="dashboard-tab" type="button" data-admin-tab="listings">Listing moderation</button>
-        <button class="dashboard-tab" type="button" data-admin-tab="orders">Orders</button>
-        <button class="dashboard-tab" type="button" data-admin-tab="inquiries">Inquiries</button>
-        <button class="dashboard-tab" type="button" data-admin-tab="people">Customers & vendors</button>
-        <button class="dashboard-tab" type="button" data-admin-tab="settings">Settings</button>
-      </nav>
-      <section class="dashboard-panel" id="admin-panel" aria-live="polite"></section>
+    <div class="grid g-2" style="margin-top:16px">
+      <div class="slab"><div class="card-title"><h3>Listings</h3><small>By status</small></div><div data-listing-mix></div></div>
+      <div class="slab"><div class="card-title"><h3>Recent activity</h3><a class="btn sm ghost" href="#audit">Audit log →</a></div><div class="list activity" data-recent></div></div>
     </div>
   </section>
-  <script>import "../../scripts/admin-dashboard.ts";</script>
-</DemoLayout>
+
+  <section class="deck" id="approvals">
+    <div class="deck-head"><div><span class="eyebrow">Queue</span><h2>Approvals</h2><p>New dealerships and listings waiting for review. Rejections need a reason the dealer can act on.</p></div></div>
+    <div class="slab" style="margin-bottom:16px"><div class="card-title"><h3>Dealerships</h3><small data-q-vendors></small></div><div class="approve-grid" data-approve-vendors></div></div>
+    <div class="slab"><div class="card-title"><h3>Listings</h3><small data-q-listings></small></div><div class="approve-grid" data-approve-listings></div></div>
+  </section>
+
+  <section class="deck" id="dealers">
+    <div class="deck-head"><div><span class="eyebrow">Partners</span><h2>Dealers</h2><p>Approve, suspend, and set each dealer's commission rate.</p></div></div>
+    <div class="slab" data-table-vendors></div>
+  </section>
+
+  <section class="deck" id="listings">
+    <div class="deck-head"><div><span class="eyebrow">Moderation</span><h2>Listings</h2><p>Every car on the platform. Unpublishing sends it back to the dealer with your note.</p></div></div>
+    <div class="slab" data-table-vehicles></div>
+  </section>
+
+  <section class="deck" id="leads">
+    <div class="deck-head"><div><span class="eyebrow">CRM</span><h2>Leads</h2><p>House leads come from general site enquiries. Route them to a dealer or handle them yourself.</p></div>
+      <div class="chips"><button class="chip" data-house="1" aria-pressed="true">House leads</button><button class="chip" data-house="0" aria-pressed="false">All leads</button></div></div>
+    <div class="slab" data-table-leads></div>
+  </section>
+
+  <section class="deck" id="users">
+    <div class="deck-head"><div><span class="eyebrow">Access</span><h2>Users</h2><p>Suspending a user or changing their role signs them out everywhere immediately. Admins are added by invitation from <a href="/admin/team/" style="color:var(--red)">Admin team</a>.</p></div></div>
+    <div class="slab" data-table-users></div>
+  </section>
+
+  <section class="deck" id="finance">
+    <div class="deck-head"><div><span class="eyebrow">Finance</span><h2>Sales & invoices</h2><p>Read-only view across all dealers.</p></div>
+      <div class="chips"><button class="chip" data-fin="sales" aria-pressed="true">Sales</button><button class="chip" data-fin="invoices" aria-pressed="false">Invoices</button></div></div>
+    <div class="slab" data-table-sales></div>
+    <div class="slab" data-table-invoices hidden></div>
+  </section>
+
+  <section class="deck" id="agent">
+    <div class="deck-head"><div><span class="eyebrow">Agentic AI</span><h2>xauto AI agent</h2><p>Reviews queues, digs into any dealer's numbers and drafts decisions. Every change waits for your approval.</p></div></div>
+    <div class="slab agent" data-agent></div>
+  </section>
+
+  <section class="deck" id="audit">
+    <div class="deck-head"><div><span class="eyebrow">Security</span><h2>Audit log</h2><p>Every sign-in, change and decision, with who did it.</p></div></div>
+    <div class="slab" data-table-audit></div>
+  </section>
+
+  <section class="deck" id="settings">
+    <div class="deck-head"><div><span class="eyebrow">Platform</span><h2>Settings</h2><p>Marketplace rules and the AI agent. Your own password and sessions are under <a href="/account/#security" style="color:var(--red)">Account &amp; security</a>.</p></div></div>
+    <div class="grid g-2">
+      <div class="slab" data-site-settings></div>
+      <div class="slab" data-ai-settings></div>
+    </div>
+  </section>
+  <script>import "../../scripts/console/admin.ts";</script>
+</ConsoleLayout>

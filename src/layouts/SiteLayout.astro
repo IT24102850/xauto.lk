@@ -3,14 +3,18 @@ import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/manrope";
 import "../styles/global.css";
 import "../styles/marketplace.css";
+import AccountMenu from "../components/AccountMenu.astro";
+import ThemeHead from "../components/ThemeHead.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
 interface Props { title: string; description?: string; }
-const { title, description = "Explore the xauto.lk car marketplace demo." } = Astro.props;
+const { title, description = "Browse verified dealer stock across Sri Lanka on xauto.lk." } = Astro.props;
 ---
 <!doctype html>
 <html lang="en-LK">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <ThemeHead />
     <meta name="theme-color" content="#0b0c0f">
     <meta name="description" content={description}>
     <title>{title} | xauto.lk</title>
@@ -23,20 +27,18 @@ const { title, description = "Explore the xauto.lk car marketplace demo." } = As
       <nav class="market-nav" id="market-nav" aria-label="Main navigation">
         <a href="/marketplace/">Browse cars</a>
         <a href="/showroom/">3D showroom</a>
-        <a href="/vendor/">Vendor desk</a>
+        <a href="/signup/?type=dealer">Sell with xauto.lk</a>
       </nav>
       <div class="market-header-actions">
-        <a class="market-link" href="/auth/">Sign in</a>
+        <ThemeToggle compact />
+        <AccountMenu />
         <button class="market-menu" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="market-nav">☰</button>
       </div>
     </header>
-    <aside class="demo-notice" role="note">
-      <strong>Demo only</strong> — accounts and changes live in this browser. This is not real authentication or authorization. Use fictional details only; browser storage is inspectable.
-    </aside>
     <main id="main-content"><slot /></main>
     <footer class="market-footer">
       <a href="/">xauto.lk</a>
-      <span>Illustrative vehicle and account data · Not a live store</span>
+      <span>Verified dealers · Prices in LKR</span>
       <a href="/showroom/">Explore the 3D showroom</a>
     </footer>
     <script>

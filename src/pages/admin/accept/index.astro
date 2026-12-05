@@ -1,0 +1,20 @@
+---
+import AuthLayout from "../../../layouts/AuthLayout.astro";
+---
+<AuthLayout title="Join the admin team" description="Accept your invitation to the xauto.lk admin team."
+  kicker="Invitation" headline="Welcome to" accent="the team." lede="You've been invited to help run xauto.lk. Accept below, then set up two-step verification to open the console.">
+  <h2>Join the admin team</h2>
+  <p class="sub" data-invite-sub>Checking your invitation…</p>
+  <form class="form" id="auth-form" data-invite novalidate hidden>
+    <div class="invite-card" data-invite-card></div>
+    <div class="alert error" role="alert" hidden data-alert></div>
+    <label class="field" data-new-only><span>Full name</span><input name="name" autocomplete="name" minlength="2" placeholder="Your full name"><small class="err" data-err="name"></small></label>
+    <label class="field"><span data-pw-label>Choose a password</span>
+      <div class="pw"><input name="password" type="password" autocomplete="new-password" required placeholder="At least 10 characters"><button type="button" data-reveal aria-label="Show password">Show</button></div>
+      <small class="err" data-err="password"></small>
+    </label>
+    <label class="field" data-new-only><span>Confirm password</span><input name="confirm" type="password" autocomplete="new-password" placeholder="Type it again"><small class="err" data-err="confirm"></small></label>
+    <button class="submit" type="submit">Accept invitation</button>
+  </form>
+  <script>import "../../../scripts/admin-accept.ts";</script>
+</AuthLayout>

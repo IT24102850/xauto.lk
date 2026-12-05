@@ -1,7 +1,10 @@
 import * as THREE from "three";
 import { createStudio, loadCar } from "./car-kit";
 
-export async function startHero(canvas: HTMLCanvasElement, reduced: boolean) {
+/** Shared with landing.ts: the dock buttons flip these, the render loop reads them every frame. */
+export interface HeroMotion { playing: boolean; spin: boolean; focus: boolean }
+
+export async function startHero(canvas: HTMLCanvasElement, motion: HeroMotion) {
   const hero = canvas.closest<HTMLElement>(".hero")!;
   const { renderer, scene } = createStudio(canvas);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
@@ -59,24 +62,33 @@ export async function startHero(canvas: HTMLCanvasElement, reduced: boolean) {
   const pointer = new THREE.Vector2();
   addEventListener("pointermove", (e) => pointer.set(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5), { passive: true });
   const floats = [...hero.querySelectorAll<HTMLElement>(".float")];
-  let progress = 0, px = 0, py = 0, last = performance.now();
+  let progress = 0, px = 0, py = 0, last = performance.now(), t = 0, orbitA = 0, focusK = 0;
 
   renderer.setAnimationLoop((now) => {
     const dt = Math.min((now - last) / 1000, 0.05); last = now;
     if (!visible) return;
+    const play = motion.playing;
+    if (play) t += dt;
+
     const goal = THREE.MathUtils.clamp(-hero.getBoundingClientRect().top / Math.max(1, hero.offsetHeight - innerHeight), 0, 1);
-    const k = reduced ? 1 : 1 - Math.exp(-dt * 5);
+    const k = play ? 1 - Math.exp(-dt * 5) : 1, slow = 1 - Math.exp(-dt * 2.2);
     progress += (goal - progress) * k;
-    if (!reduced) { px += (pointer.x - px) * k; py += (pointer.y - py) * k; }
-    const angle = progress * 0.85 + px * 0.16, dist = (narrow ? 12.5 : 11.4) - progress * 3.2;
-    camera.position.set(Math.sin(angle) * dist, 3.2 - progress * 1.4 - py * 0.5, Math.cos(angle) * dist);
-    camera.lookAt(0, 0.75, 0);
+    if (play) { px += (pointer.x - px) * k; py += (pointer.y - py) * k; }
+
+    // Dock controls: optional full orbit and a closer "focus" framing, both easing back to the default view
+    focusK += ((motion.focus ? 1 : 0) - focusK) * slow;
+    if (motion.spin && play) orbitA += dt * 0.45;
+    else if (!motion.spin) orbitA += (Math.round(orbitA / (Math.PI * 2)) * Math.PI * 2 - orbitA) * slow;
+
+    const angle = progress * 0.85 + px * 0.16 + orbitA, dist = (narrow ? 12.5 : 11.4) - progress * 3.2 - focusK * 3.2;
+    camera.position.set(Math.sin(angle) * dist, 3.2 - progress * 1.4 - py * 0.5 - focusK * 0.9, Math.cos(angle) * dist);
+    camera.lookAt(0, 0.75 - focusK * 0.15, 0);
     floats.forEach((f) => {
       const d = Number(f.dataset.depth);
-      f.style.translate = `${-px * d * 26}px ${-py * d * 18 + (reduced ? 0 : Math.sin(now / 900 + d * 4) * 5) - progress * d * 90}px`;
+      f.style.translate = `${-px * d * 26}px ${-py * d * 18 + (play ? Math.sin(now / 900 + d * 4) * 5 : 0) - progress * d * 90}px`;
     });
-    if (!reduced) sweep.position.x = Math.sin(now / 1700) * 4;
-    if (!reduced) sparks.position.y = Math.sin(now / 2200) * 0.15;
+    if (play) sweep.position.x = Math.sin(now / 1700) * 4;
+    if (play) sparks.position.y = Math.sin(now / 2200) * 0.15;
     renderer.render(scene, camera);
     canvas.parentElement!.classList.add("ready");
   });

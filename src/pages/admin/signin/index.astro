@@ -1,0 +1,20 @@
+---
+import AuthLayout from "../../../layouts/AuthLayout.astro";
+---
+<AuthLayout title="Admin sign-in" description="Sign in to the xauto.lk admin console."
+  kicker="Restricted access" headline="xauto.lk" accent="admin console." lede="For the site's owners and admins only. Every admin signs in with a password and a code from an authenticator app, and every action is written to the audit log.">
+  <h2>Admin sign-in</h2>
+  <p class="sub">Not an admin? <a href="/signin/">Go to the regular sign-in</a></p>
+  <form class="form" id="auth-form" data-auth="signin" data-home="/admin/" novalidate>
+    <div class="alert error" role="alert" hidden data-alert></div>
+    <label class="field"><span>Admin email</span><input name="email" type="email" autocomplete="username" inputmode="email" required placeholder="you@example.com"><small class="err" data-err="email"></small></label>
+    <label class="field"><span>Password</span>
+      <div class="pw"><input name="password" type="password" autocomplete="current-password" required placeholder="Your password"><button type="button" data-reveal aria-label="Show password">Show</button></div>
+      <small class="caps" data-caps hidden>Caps Lock is on</small><small class="err" data-err="password"></small>
+    </label>
+    <div class="auth-row"><span></span><a href="/forgot-password/">Forgot password?</a></div>
+    <button class="submit" type="submit">Continue</button>
+  </form>
+  <div class="trust"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Two-step verification required · admin sessions end after 12 hours</div>
+  <script>import "../../../scripts/auth-forms.ts";</script>
+</AuthLayout>

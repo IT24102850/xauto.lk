@@ -1,4 +1,7 @@
 ---
+import AccountMenu from "../components/AccountMenu.astro";
+import ThemeHead from "../components/ThemeHead.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
 import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/manrope";
 import "../styles/global.css";
@@ -44,6 +47,7 @@ const structuredData = {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <ThemeHead />
   <meta name="theme-color" content="#0b0c0f">
   <meta name="description" content={pageDescription}>
   <meta name="robots" content="index,follow,max-image-preview:large">
@@ -64,23 +68,95 @@ const structuredData = {
   <meta name="twitter:description" content={pageDescription}>
   <meta name="twitter:image" content={socialImage}>
   <script type="application/ld+json" set:html={JSON.stringify(structuredData)}></script>
+  <!-- Warm the 3D showroom while the pointer is on its link: Chromium prerenders the page
+       (JS, decoder and GLBs included), so the click lands on an already-built room. -->
+  <script type="speculationrules" is:inline>
+    {"prerender":[{"where":{"href_matches":"/showroom/*"},"eagerness":"moderate"}],
+     "prefetch":[{"where":{"href_matches":"/showroom/*"},"eagerness":"moderate"}]}
+  </script>
 </head>
 <body class="landing-page">
 <header class="site-header">
   <a class="brand" href="#home" aria-label="xauto.lk home"><img src="/xauto-logo.png" alt="" width="737" height="170"></a>
   <nav class="main-nav" id="main-nav" aria-label="Main navigation">
-    <a href="#home">Home</a><a href="#experience">About us</a><a href="#inventory">Collection</a><a href="/marketplace/">Browse all cars</a><a href="/showroom/">3D showroom</a><a href="/auth/">Sign in / vendor</a><a href="#contact">Contact</a>
+    <a href="#home">Home</a><a href="#experience">About us</a><a href="#inventory">Collection</a><a href="/marketplace/">Browse all cars</a><a href="/showroom/">3D showroom</a><a href="#contact">Contact</a>
   </nav>
   <div class="header-right">
-    <a class="link-btn" href="/auth/">Sign in</a>
     <button class="link-btn" type="button" data-inquiry>Enquire</button>
     <a class="btn btn-red btn-sm" href="/showroom/">Enter showroom</a>
+    <ThemeToggle />
+    <AccountMenu />
     <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav">☰</button>
   </div>
 </header>
 
 <main>
-  <section class="hero" id="home" aria-labelledby="hero-title">
+  <section class="hero" id="home" aria-labelledby="hero-title search-title">
+    <!-- Light theme swaps the cinematic 3D hero for a search-first one. Only one of these two
+         is ever in the layout (and therefore in the accessibility tree) — see global.css. -->
+    <div class="search-hero">
+      <div class="search-hero-inner">
+        <a class="search-logo" href="#home" aria-label="xauto.lk home"><img src="/xauto-logo.png" alt="" width="737" height="170"></a>
+        <h1 class="search-head" id="search-title">Find your <span>next drive.</span></h1>
+        <p class="search-sub">One search across every verified dealer in Sri Lanka.</p>
+
+        <form class="omni" role="search" action="/marketplace/" method="get" autocomplete="off" data-omni>
+          <div class="omni-bar">
+            <svg class="omni-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 4 4"></path></svg>
+            <input class="omni-input" id="omni-input" name="q" type="search" enterkeyhint="search"
+              placeholder="Search cars — make, model, body style or budget"
+              aria-label="Search cars" role="combobox" aria-expanded="false" aria-controls="omni-panel" aria-autocomplete="list" aria-describedby="omni-hint">
+            <button class="omni-clear" type="button" aria-label="Clear search" data-omni-clear hidden>
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m5.5 5.5 9 9M14.5 5.5l-9 9"></path></svg>
+            </button>
+            <span class="omni-sep" aria-hidden="true"></span>
+            <button class="omni-go" type="submit">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 4 4"></path></svg>
+              <span>Search</span>
+            </button>
+          </div>
+          <p class="omni-hint" id="omni-hint">Press Enter to search, or pick a car from the list.</p>
+          <div class="omni-panel" id="omni-panel" role="listbox" aria-label="Search suggestions" hidden></div>
+        </form>
+
+        <div class="omni-chips" role="group" aria-label="Browse by category">
+          <a class="omni-chip" href="/marketplace/">All cars</a>
+          <a class="omni-chip" href="/marketplace/?body=SUV">SUVs</a>
+          <a class="omni-chip" href="/marketplace/?body=Sedan">Sedans</a>
+          <a class="omni-chip" href="/marketplace/?body=Coupe">Coupés</a>
+          <a class="omni-chip" href="/marketplace/?fuel=Electric">Electric</a>
+          <a class="omni-chip" href="/marketplace/?fuel=Hybrid">Hybrid</a>
+          <a class="omni-chip" href="/marketplace/?maxPrice=30000000&amp;sort=price-low">Under LKR 30M</a>
+        </div>
+
+        <p class="omni-stat" data-omni-stat aria-live="polite"></p>
+
+        <div class="omni-foot">
+          <button class="omni-lucky" type="button" data-omni-lucky>
+            Surprise me
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5"></path></svg>
+          </button>
+          <a class="omni-3d" href="/showroom/">Walk the 3D showroom</a>
+          <a class="omni-sell" href="/signup/?type=dealer">Sell your car</a>
+        </div>
+      </div>
+      <!-- The showroom floor: the collection glides past on a reflective floor; each car opens its 3D bay. -->
+      <div class="search-showcase" role="region" aria-label="In the showroom now">
+        <div class="showcase-track">
+          {[...collection, ...collection].map((car, i) => {
+            const copy = i >= collection.length;
+            return (
+              <a class="showcase-car" href={`/showroom/?car=${car.id}`} tabindex={copy ? -1 : undefined} aria-hidden={copy ? "true" : undefined}>
+                <img src={car.image} alt={copy ? "" : `${car.name} in the 3D showroom`} width="900" height="540" loading="lazy" decoding="async">
+                <span class="showcase-name">{car.name}<b>{car.price}</b></span>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+      <button class="search-scroll" type="button" data-scroll-cue>See the collection</button>
+    </div>
+
     <div class="hero-sticky">
       <div class="hero-stage" aria-hidden="true">
         <img class="hero-poster" src="/cars/taycan.webp" alt="" width="900" height="540" fetchpriority="high">
@@ -93,13 +169,18 @@ const structuredData = {
         <div class="actions"><a class="btn btn-red" href="/marketplace/">Explore cars</a><a class="btn btn-line" href="/showroom/">Enter the 3D showroom</a></div>
       </div>
       <div class="floats">
-        <div class="float f1" data-depth="1.4"><h3>Top speed</h3><dl><dt>Taycan Turbo S</dt><dd>260 km/h</dd></dl><button type="button" data-car="taycan">View car</button></div>
-        <div class="float f2" data-depth=".8"><h3>Electric</h3><dl><dt>Power</dt><dd>952 hp</dd><dt>Price</dt><dd>LKR 108.0M</dd></dl><button type="button" data-inquiry>Enquire now</button></div>
-        <div class="float f3" data-depth="1.9"><h3>Financing</h3><div class="meter"><i></i></div><p>Ask about payment options</p></div>
-        <div class="float f4" data-depth="1.1"><h3>Trade-in</h3><p>Bring your current car and talk to our team</p></div>
-        <div class="float f5" data-depth="2.2"><h3>Viewing</h3><div class="gauges"><i></i><i></i></div><p>Arrange a personal visit</p></div>
+        <div class="float f1" data-depth="1.4"><h3>Top speed</h3><dl><dt>Taycan Turbo S</dt><dd><span data-count="260">260</span> km/h</dd></dl><button type="button" data-car="taycan">View car</button></div>
+        <div class="float f2" data-depth=".8"><svg class="spark" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 L14 30 L26 33 L40 22 L52 26 L66 14 L78 19 L92 8 L106 12 L120 4"/></svg><h3>Electric</h3><dl><dt>Power</dt><dd><span data-count="952">952</span> hp</dd><dt>Price</dt><dd>LKR 108.0M</dd></dl><button type="button" data-inquiry>Enquire now</button></div>
+        <div class="float f3" data-depth="1.9" data-inquiry role="button" tabindex="0" aria-label="Ask about financing"><h3>Financing</h3><div class="meter"><i></i></div><p>Ask about payment options</p></div>
+        <div class="float f4" data-depth="1.1" data-inquiry role="button" tabindex="0" aria-label="Ask about a trade-in"><h3>Trade-in <svg class="cycle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5M4 4v3.5h3.5M4 13a8 8 0 0 0 14.5 4.5M20 20v-3.5h-3.5"/></svg></h3><p>Bring your current car and talk to our team</p></div>
+        <div class="float f5" data-depth="2.2" data-inquiry role="button" tabindex="0" aria-label="Arrange a personal viewing"><h3>Viewing</h3><div class="gauges"><i></i><i></i></div><p>Arrange a personal visit</p></div>
       </div>
-      <div class="scroll-cue" aria-hidden="true">Scroll to drive in</div>
+      <div class="hero-dock" role="toolbar" aria-label="3D scene controls">
+        <button type="button" data-hero="playing" aria-label="Animate scene" title="Play / pause animation"><svg class="i-pause" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="3.2" height="12" rx="1"/><rect x="11.8" y="4" width="3.2" height="12" rx="1"/></svg><svg class="i-play" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6 4.5v11l9-5.5z"/></svg></button>
+        <button type="button" data-hero="spin" aria-label="Orbit around the car" title="360° orbit"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><ellipse cx="10" cy="11" rx="8" ry="3.4"/><path d="M14.5 5.2 16.6 7.6 13.6 8.4"/><circle cx="10" cy="7" r="2"/></svg></button>
+        <button type="button" data-hero="focus" aria-label="Move closer to the car" title="Focus on car"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/><circle cx="10" cy="10" r="2.2"/></svg></button>
+      </div>
+      <button class="scroll-cue" type="button" data-scroll-cue>Scroll to drive in</button>
     </div>
   </section>
 
@@ -129,7 +210,7 @@ const structuredData = {
       <p class="kicker">Live 3D studio</p>
       <h2 id="experience-title">Less looking.<br><span>More feeling.</span></h2>
       <p class="lede">Drag the car to turn it. Change the paint, choose your leather and look inside.</p>
-      <a class="btn btn-white" href="/showroom/">Explore the showroom</a>
+      <a class="btn btn-white" href="/showroom/?car=ferrari" data-showroom-link>Explore the showroom</a>
     </div>
     <div class="viewer" id="viewer">
       <div class="viewer-bar" role="group" aria-label="Choose car"><button type="button" class="filter-chip-lite" data-model="ferrari" aria-pressed="true">Ferrari</button><button type="button" class="filter-chip-lite" data-model="taycan" aria-pressed="false">Porsche</button><button type="button" class="filter-chip-lite" data-model="range-rover" aria-pressed="false">Range Rover</button><button type="button" class="filter-chip-lite" data-model="corvette" aria-pressed="false">Corvette</button><button type="button" class="filter-chip-lite" data-model="model-3" aria-pressed="false">Tesla</button><button type="button" class="filter-chip-lite" data-model="bmw-m5-cs" aria-pressed="false">M5 CS</button></div>
@@ -162,7 +243,7 @@ const structuredData = {
   <a class="brand" href="#home" aria-label="xauto.lk home"><img src="/xauto-logo.png" alt="" width="737" height="170"></a>
   <nav aria-label="Footer navigation"><a href="#inventory">The collection</a><a href="/showroom/">3D showroom</a><a href="#contact">Contact</a></nav>
   <span>© {currentYear} xauto.lk</span>
-  <a href="/auth/">Vendor / site owner demo access</a>
+  <a href="/signup/?type=dealer">Sell with xauto.lk</a>
 </footer>
 
   <div class="dialog-backdrop" id="vehicle-backdrop" aria-hidden="true">
@@ -177,6 +258,7 @@ const structuredData = {
           <div class="dialog-price" id="dialog-price"></div>
           <dl class="dialog-specs" id="dialog-specs"></dl>
           <p class="dialog-description">Interested in this car? Ask our team about its history, arrange a personal viewing, or talk through available options. We’ll be happy to help.</p>
+          <a class="dialog-3d" id="dialog-3d" href="/showroom/"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m10 2 7 4v8l-7 4-7-4V6z M3 6l7 4 7-4M10 10v8"/></svg>View in the 3D showroom</a>
           <button class="button-primary dialog-cta" type="button" id="dialog-inquiry">Enquire about this car <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5"/></svg></button>
           <form class="inquiry-form" id="inquiry-form">
             <label for="inquiry-name">Your name</label><input id="inquiry-name" name="name" autocomplete="name" required placeholder="How should we address you?">
@@ -192,6 +274,7 @@ const structuredData = {
 <script>
   import "../scripts/showroom.ts";
   import "../scripts/landing.ts";
+  import "../scripts/landing-search.ts";
 </script>
 </body>
 </html>

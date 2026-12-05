@@ -14,11 +14,10 @@ test("the showroom journey is server-rendered and search-indexable", () => {
   assert.match(html, /<meta name="description" content="Scroll through a cinematic red-and-white 3D showroom/);
   assert.match(html, /<link rel="canonical" href="https:\/\/xauto\.lk\/showroom\/">/);
   assert.match(html, /<h1>Discover the<br\s*\/?><span class="accent">future of driving\.<\/span><\/h1>/);
-  assert.match(html, /procedural placeholder, not a Porsche 911 model/);
   assert.match(html, /Range Rover Sport/);
   assert.match(html, /Porsche Taycan Turbo S/);
   assert.match(html, /BMW M5/);
-  assert.equal((html.match(/class="panel(?: panel--[^"]*)?(?: panel--vehicle)?[^"]*" data-camera=/g) ?? []).length, 6);
+  assert.equal((html.match(/class="panel(?: panel--[^"]*)?(?: panel--vehicle)?[^"]*" data-camera=/g) ?? []).length, 8);
 
   const structuredData = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
   assert.ok(structuredData, "Showroom should include JSON-LD structured data");
@@ -56,7 +55,7 @@ test("the scene code, model decoder, and optimized vehicle models are bundled lo
   assert.doesNotMatch(bundledJavaScript, /cdn\.jsdelivr\.net\/npm\/three/);
   assert.doesNotMatch(bundledJavaScript, /threejs\.org\/examples\/models\/gltf\/ferrari\.glb/);
 
-  for (const model of ["range-rover-sport.glb", "porsche-taycan-turbo-s.glb", "bmw-m5.glb"]) {
+  for (const model of ["range-rover-sport.glb", "porsche-taycan-turbo-s.glb", "bmw-m5-cs.glb"]) {
     const modelFile = new URL(`models/${model}`, dist);
     assert.ok(existsSync(modelFile), `${model} should be included in the static build`);
     assert.ok(readFileSync(modelFile).byteLength < 12 * 1024 * 1024, `${model} should stay optimized`);

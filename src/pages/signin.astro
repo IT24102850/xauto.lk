@@ -1,0 +1,20 @@
+---
+import AuthLayout from "../layouts/AuthLayout.astro";
+---
+<AuthLayout title="Sign in" description="Sign in to your xauto.lk account, dealer workspace or admin console."
+  kicker="Welcome back" headline="Your next drive" accent="is waiting." lede="Pick up where you left off: saved enquiries, your dealership's pipeline or the marketplace console.">
+  <h2>Sign in</h2>
+  <p class="sub">New to xauto.lk? <a href="/signup/">Create an account</a></p>
+  <form class="form" id="auth-form" data-auth="signin" novalidate>
+    <div class="alert error" role="alert" hidden data-alert></div>
+    <label class="field"><span>Email</span><input name="email" type="email" autocomplete="username" inputmode="email" required placeholder="you@example.com"><small class="err" data-err="email"></small></label>
+    <label class="field"><span>Password</span>
+      <div class="pw"><input name="password" type="password" autocomplete="current-password" required placeholder="Your password"><button type="button" data-reveal aria-label="Show password">Show</button></div>
+      <small class="caps" data-caps hidden>Caps Lock is on</small><small class="err" data-err="password"></small>
+    </label>
+    <div class="auth-row"><span></span><a href="/forgot-password/">Forgot password?</a></div>
+    <button class="submit" type="submit">Sign in</button>
+  </form>
+  <div class="trust"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Secured with encrypted sessions · 5 failed attempts locks sign-in for 15 minutes</div>
+  <script>import "../scripts/auth-forms.ts";</script>
+</AuthLayout>

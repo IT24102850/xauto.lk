@@ -1,6 +1,5 @@
 // src/scripts/showroom-scene.ts
 import * as THREE from "three";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
@@ -10,6 +9,7 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { vehicles, type Vehicle } from "../data/vehicles";
+import { loadCar, studioEnvironment } from "./car-kit";
 
 export type Quality = "high" | "balanced";
 
@@ -52,7 +52,7 @@ function createNeonStrip(x: number, z: number, height = 6, color = 0xff1e2d): TH
   const mat = new THREE.MeshStandardMaterial({
     color,
     emissive: color,
-    emissiveIntensity: 1.6,
+    emissiveIntensity: 0.9,
     roughness: 0.4,
     metalness: 0,
     toneMapped: false,
@@ -66,8 +66,8 @@ function createCeilingBaffle(z: number): THREE.Group {
   const group = new THREE.Group();
   const panelMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
-    emissive: 0xffffff,
-    emissiveIntensity: 0.3,
+    emissive: 0xfff6ee,
+    emissiveIntensity: 0.12,
     roughness: 1,
     toneMapped: false,
   });
@@ -102,7 +102,7 @@ function createPodium(z: number, accent: number): { group: THREE.Group; spot: TH
     new THREE.MeshStandardMaterial({
       color: accent,
       emissive: accent,
-      emissiveIntensity: 1.0,
+      emissiveIntensity: 0.55,
       toneMapped: false,
     }),
   );
@@ -116,7 +116,7 @@ function createPodium(z: number, accent: number): { group: THREE.Group; spot: TH
     new THREE.MeshBasicMaterial({
       color: accent,
       transparent: true,
-      opacity: 0.16,
+      opacity: 0.08,
       side: THREE.DoubleSide,
       toneMapped: false,
     }),
@@ -131,7 +131,7 @@ function createPodium(z: number, accent: number): { group: THREE.Group; spot: TH
     new THREE.MeshBasicMaterial({
       color: 0xffffff,
       transparent: true,
-      opacity: 0.014,
+      opacity: 0.008,
       side: THREE.DoubleSide,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
@@ -141,29 +141,16 @@ function createPodium(z: number, accent: number): { group: THREE.Group; spot: TH
   cone.position.y = 3.9;
   group.add(cone);
 
-  // Overhead white spotlight pooling on the car
-  const spot = new THREE.SpotLight(0xffffff, 95, 26, Math.PI / 6, 0.7, 1.4);
-  spot.position.set(1.5, 8.5, 2.5);
-  spot.target.position.set(0, 0.4, 0);
+  // Overhead softbox key: warm-neutral, wide penumbra, pools gently on the car and podium
+  const spot = new THREE.SpotLight(0xfff4e8, 120, 0, Math.PI / 5, 0.95, 2);
+  spot.position.set(1.2, 8.2, 2.4);
+  spot.target.position.set(0, 0.6, 0);
   group.add(spot, spot.target);
 
-  // Accent red fill — subtle rim only, kept low so it doesn't tint the paint
-  const accentFill = new THREE.PointLight(accent, 4, 9, 2);
-  accentFill.position.set(0, 0.7, -3.0);
-  group.add(accentFill);
-
-  // Bright, near-neutral fills so the car body reads clearly from the aisle
-  const frontFill = new THREE.PointLight(0xffffff, 22, 18, 1);
-  frontFill.position.set(1.8, 2.6, 4.6);
-  group.add(frontFill);
-  const sideFill = new THREE.PointLight(0xeef2ff, 15, 18, 1);
-  sideFill.position.set(-3.6, 2.8, 1.4);
-  group.add(sideFill);
-
-  // Cool rim / back light to separate the roof & shoulders from the dark room
-  const rim = new THREE.SpotLight(0xcfe0ff, 140, 22, Math.PI / 4.5, 0.7, 1.3);
-  rim.position.set(0.5, 4.6, -5.5);
-  rim.target.position.set(0, 1.1, 1.5);
+  // Cool rim from behind to trace the roofline and shoulders against the dark room
+  const rim = new THREE.SpotLight(0xd6e4ff, 45, 0, Math.PI / 5, 0.9, 2);
+  rim.position.set(-0.6, 4.2, -6.2);
+  rim.target.position.set(0, 1.0, 1.2);
   group.add(rim, rim.target);
 
   return { group, spot };
@@ -177,7 +164,7 @@ function createProceduralCar(bodyColor: number, accentColor: number, bodyType: V
   const glass = new THREE.MeshStandardMaterial({ color: 0x0b1018, metalness: 0.6, roughness: 0.1 });
   const tireMat = new THREE.MeshStandardMaterial({ color: 0x0a0b0d, roughness: 0.9 });
   const rimMat = new THREE.MeshStandardMaterial({ color: 0xcfd3d8, metalness: 0.95, roughness: 0.18 });
-  const caliperMat = new THREE.MeshStandardMaterial({ color: accentColor, emissive: accentColor, emissiveIntensity: 0.4, roughness: 0.4 });
+  const caliperMat = new THREE.MeshStandardMaterial({ color: accentColor, roughness: 0.4 });
   const lightMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 2.4, toneMapped: false });
   const tailMat = new THREE.MeshStandardMaterial({ color: 0xff1e2d, emissive: 0xff1e2d, emissiveIntensity: 2, toneMapped: false });
 
@@ -211,7 +198,8 @@ function createProceduralCar(bodyColor: number, accentColor: number, bodyType: V
 
 /* ── Main initialiser ───────────────────────────────────────────── */
 
-export function createShowroomScene(canvas: HTMLCanvasElement, quality: Quality = "high"): SceneHandle {
+/** `firstCar` (a carId or vehicle id, e.g. from ?car=) jumps the model download queue. */
+export function createShowroomScene(canvas: HTMLCanvasElement, quality: Quality = "high", firstCar?: string | null): SceneHandle {
   const isMobile = window.matchMedia("(max-width: 760px)").matches;
   let useReflector = quality === "high" && !isMobile;
 
@@ -226,7 +214,7 @@ export function createShowroomScene(canvas: HTMLCanvasElement, quality: Quality 
   renderer.shadowMap.enabled = quality === "high" && !isMobile;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
+  renderer.toneMappingExposure = 0.92;
 
   const scene = new THREE.Scene();
   scene.background = createGradientTexture();
@@ -235,21 +223,15 @@ export function createShowroomScene(canvas: HTMLCanvasElement, quality: Quality 
   const camera = new THREE.PerspectiveCamera(isMobile ? 64 : 48, window.innerWidth / window.innerHeight, 0.1, 200);
   camera.position.set(0, 2.9, 24);
 
-  /* Environment reflections (subtle) */
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  const env = pmrem.fromScene(room, 0.04);
-  scene.environment = env.texture;
-  room.dispose();
-  pmrem.dispose();
+  /* Reflections: the same dark photo studio (big softboxes, black walls) the landing page uses.
+     Most of a car's realism comes from these long, soft highlights — not from direct lights. */
+  const env = studioEnvironment(renderer);
+  scene.environment = env;
+  scene.environmentIntensity = 0.75;
 
-  /* Ambient / global lighting — kept low for a dark, dramatic room */
-  scene.add(new THREE.AmbientLight(0xffffff, 0.5));
-  const hemi = new THREE.HemisphereLight(0xeef2ff, 0x140809, 0.55);
+  /* Global fill — very low, so shadows under and between cars stay dark */
+  const hemi = new THREE.HemisphereLight(0xdfe6f5, 0x0d0a0b, 0.18);
   scene.add(hemi);
-  const coolFill = new THREE.DirectionalLight(0x8899cc, 0.35);
-  coolFill.position.set(-8, 10, 10);
-  scene.add(coolFill);
 
   /* Floor — a real mirror on high quality, glossy dark otherwise */
   const floorExtent = 160;
@@ -270,7 +252,7 @@ export function createShowroomScene(canvas: HTMLCanvasElement, quality: Quality 
       // A faint dark tint plane on top to keep the mirror moody
       const tint = new THREE.Mesh(
         new THREE.PlaneGeometry(60, floorExtent),
-        new THREE.MeshBasicMaterial({ color: 0x05050a, transparent: true, opacity: 0.66 }),
+        new THREE.MeshBasicMaterial({ color: 0x05050a, transparent: true, opacity: 0.78 }),
       );
       tint.rotation.x = -Math.PI / 2;
       tint.position.set(0, 0.002, -30);
@@ -293,7 +275,7 @@ export function createShowroomScene(canvas: HTMLCanvasElement, quality: Quality 
   for (const x of [-1.6, 1.6]) {
     const strip = new THREE.Mesh(
       new THREE.PlaneGeometry(0.08, floorExtent),
-      new THREE.MeshBasicMaterial({ color: 0xff1e2d, transparent: true, opacity: 0.6, toneMapped: false }),
+      new THREE.MeshBasicMaterial({ color: 0xff1e2d, transparent: true, opacity: 0.3, toneMapped: false }),
     );
     strip.rotation.x = -Math.PI / 2;
     strip.position.set(x, 0.014, -30);
@@ -302,14 +284,14 @@ export function createShowroomScene(canvas: HTMLCanvasElement, quality: Quality 
 
   /* Entrance portal arch (white, lit) */
   const portal = new THREE.Group();
-  const portalMat = new THREE.MeshStandardMaterial({ color: 0xf5f5f7, metalness: 0.2, roughness: 0.5 });
+  const portalMat = new THREE.MeshStandardMaterial({ color: 0x2b2d33, metalness: 0.8, roughness: 0.38 });
   const pillarGeo = new THREE.BoxGeometry(0.4, 9, 0.6);
   const pl = new THREE.Mesh(pillarGeo, portalMat); pl.position.set(-4.2, 4.5, 6);
   const pr = new THREE.Mesh(pillarGeo, portalMat); pr.position.set(4.2, 4.5, 6);
   const lintel = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.5, 0.6), portalMat); lintel.position.set(0, 9, 6);
   const portalGlow = new THREE.Mesh(
     new THREE.BoxGeometry(0.08, 8.6, 0.08),
-    new THREE.MeshStandardMaterial({ color: 0xff1e2d, emissive: 0xff1e2d, emissiveIntensity: 2.2, toneMapped: false }),
+    new THREE.MeshStandardMaterial({ color: 0xff1e2d, emissive: 0xff1e2d, emissiveIntensity: 1.0, toneMapped: false }),
   );
   portalGlow.position.set(-4.0, 4.5, 6.3);
   const portalGlow2 = portalGlow.clone(); portalGlow2.position.x = 4.0;
@@ -325,6 +307,21 @@ export function createShowroomScene(canvas: HTMLCanvasElement, quality: Quality 
 
   /* Cars + podiums */
   const carMap = new Map<string, THREE.Object3D>();
+  const carDisposers: (() => void)[] = [];
+  // Download cars nearest-first, two at a time, so the bay you're looking at isn't starved by
+  // the ~23 MB of models further down the aisle. A deep-linked car goes to the front.
+  const loadQueue: (() => Promise<unknown>)[] = [];
+  let inFlight = 0;
+  const pump = () => {
+    while (inFlight < 2 && loadQueue.length) {
+      inFlight++;
+      loadQueue.shift()!().finally(() => { inFlight--; pump(); });
+    }
+  };
+  const queueLoad = (urgent: boolean, task: () => Promise<unknown>) => {
+    if (urgent) loadQueue.unshift(task); else loadQueue.push(task);
+    queueMicrotask(pump);
+  };
   const spinning: THREE.Object3D[] = [];
   let pending = 0;
   let loadedCbs: (() => void)[] = [];
@@ -373,7 +370,36 @@ export function createShowroomScene(canvas: HTMLCanvasElement, quality: Quality 
     carMap.set(v.id, phPivot);
     spinning.push(phPivot);
 
-    if (v.modelUrl) {
+    const swapIn = (pivot: THREE.Object3D) => {
+      pivot.traverse((o) => { if (o instanceof THREE.Mesh) o.castShadow = renderer.shadowMap.enabled; });
+      scene.remove(phPivot);
+      const idx = spinning.indexOf(phPivot);
+      if (idx >= 0) spinning.splice(idx, 1);
+      scene.add(pivot);
+      carMap.set(v.id, pivot);
+      spinning.push(pivot);
+    };
+
+    if (v.carId) {
+      // Same pipeline as the landing page: clearcoat paint, tinted glass, matte tyres, contact shadow
+      pending++;
+      const carId = v.carId;
+      const first = firstCar === v.carId || firstCar === v.id;
+      queueLoad(first, () => loadCar(carId, renderer)
+        .then((kit) => {
+          carDisposers.push(kit.dispose);
+          const yaw = new THREE.Group();
+          yaw.rotation.y = v.modelYaw ?? 0;
+          yaw.add(kit.group);
+          const pivot = new THREE.Group();
+          pivot.add(yaw);
+          pivot.position.set(0, 0.33, v.z);
+          pivot.rotation.y = -0.5;
+          swapIn(pivot);
+        })
+        .catch((err) => console.warn(`Showroom: ${v.name} model unavailable`, err))
+        .finally(() => { if (--pending === 0) fireLoaded(); }));
+    } else if (v.modelUrl) {
       pending++;
       loader.load(
         v.modelUrl,
@@ -381,19 +407,11 @@ export function createShowroomScene(canvas: HTMLCanvasElement, quality: Quality 
           const model = gltf.scene;
           model.traverse((o) => {
             if (o instanceof THREE.Mesh) {
-              o.castShadow = renderer.shadowMap.enabled;
-              o.receiveShadow = false;
               const m = o.material as THREE.MeshStandardMaterial;
               if (m && "envMapIntensity" in m) m.envMapIntensity = 0.9;
             }
           });
-          const pivot = placeModel(model, v);
-          scene.remove(phPivot);
-          const idx = spinning.indexOf(phPivot);
-          if (idx >= 0) spinning.splice(idx, 1);
-          scene.add(pivot);
-          carMap.set(v.id, pivot);
-          spinning.push(pivot);
+          swapIn(placeModel(model, v));
           if (--pending === 0) fireLoaded();
         },
         undefined,
@@ -413,9 +431,9 @@ export function createShowroomScene(canvas: HTMLCanvasElement, quality: Quality 
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(
     new THREE.Vector2(window.innerWidth, window.innerHeight),
-    quality === "high" ? 0.28 : 0.18, // strength
-    0.25, // radius
-    0.92, // threshold — only the brightest neon cores bloom, with a tight halo
+    quality === "high" ? 0.16 : 0.1, // strength
+    0.2, // radius
+    0.96, // threshold — paint highlights stay crisp; only LED cores bloom
   );
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
@@ -458,7 +476,7 @@ export function createShowroomScene(canvas: HTMLCanvasElement, quality: Quality 
     const next = q === "high" && !mobile;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, next ? 2 : 1.25));
     renderer.shadowMap.enabled = next;
-    bloom.strength = q === "high" ? 0.28 : 0.18;
+    bloom.strength = q === "high" ? 0.16 : 0.1;
     // Note: the mirror floor is chosen at init for stability; quality mainly
     // adjusts resolution, shadows, and bloom at runtime.
     void useReflector;
@@ -476,6 +494,7 @@ export function createShowroomScene(canvas: HTMLCanvasElement, quality: Quality 
     reflector?.dispose?.();
     draco.dispose();
     env.dispose();
+    carDisposers.forEach((d) => d());
     composer.dispose();
     renderer.dispose();
   };

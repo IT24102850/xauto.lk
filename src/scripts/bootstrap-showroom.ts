@@ -2,6 +2,7 @@
 import { createShowroomScene, type Quality } from "./showroom-scene";
 import { createScrollController } from "./scroll-controller";
 import { stations, vehicles } from "../data/vehicles";
+import { sendEnquiry } from "../lib/enquiry";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#showroom-canvas")!;
 const status = document.querySelector<HTMLElement>("#status")!;
@@ -10,7 +11,7 @@ const container = document.querySelector<HTMLElement>("#scroll-container")!;
 
 const nameById = new Map(vehicles.map((v) => [v.id, v.name]));
 
-const sceneHandle = createShowroomScene(canvas, "high");
+const sceneHandle = createShowroomScene(canvas, "high", new URLSearchParams(location.search).get("car"));
 const scrollHandle = createScrollController(sceneHandle, container);
 
 /* Reveal the room once the real models have arrived (with a safety cap) */
@@ -20,9 +21,21 @@ const reveal = () => {
   revealed = true;
   intro.classList.add("is-hidden");
   document.body.classList.add("is-ready");
+  flyToLinkedCar();
 };
+
+/* Deep link from the landing page: /showroom/?car=taycan flies straight to that bay */
+function flyToLinkedCar() {
+  const carId = new URLSearchParams(location.search).get("car");
+  const index = vehicles.findIndex((v) => v.carId === carId || v.id === carId);
+  if (index < 0) return;
+  scrollHandle.jumpToStation(index + 1);
+  setActiveStation(index + 1);
+}
 sceneHandle.onLoaded(() => setTimeout(reveal, 300));
-setTimeout(reveal, 6000); // never hang on a slow/failed asset
+// Don't hold the curtain for all ~23 MB of GLBs: lift it shortly after the room's first
+// real frame. Cars still in flight sit as procedural stand-ins and swap in when ready.
+requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(reveal, 1200)));
 
 /* Render loop */
 let last = performance.now();
@@ -116,6 +129,35 @@ document.querySelectorAll<HTMLButtonElement>(".inquire-btn").forEach((btn) => {
     modal.showModal();
   });
 });
+
+/* Viewing requests go straight into the CRM as leads. */
+modal.addEventListener("close", async () => {
+  if (modal.returnValue !== "submit") return;
+  const form = new FormData(modal.querySelector("form")!);
+  const field = (k: string) => String(form.get(k) ?? "").trim();
+  const car = nameById.get(field("vehicle")) ?? "a car";
+  const r = await sendEnquiry({
+    name: field("name"), email: field("email"), phone: field("phone"), preferredDate: field("date"),
+    vehicleLabel: car, topic: "Private viewing", message: `I'd like to reserve a private viewing of the ${car}.`, source: "showroom",
+  });
+  status_show(r.message);
+});
+
+/* ── Site header (shared look with landing) ────────────────── */
+const siteHeader = document.querySelector<HTMLElement>(".site-header");
+const syncHeader = () => siteHeader?.classList.toggle("scrolled", scrollY > 30);
+addEventListener("scroll", syncHeader, { passive: true });
+syncHeader();
+
+const menuButton = document.querySelector<HTMLButtonElement>(".menu-toggle");
+const mainNav = document.querySelector<HTMLElement>("#main-nav");
+const setMenu = (open: boolean) => {
+  mainNav?.classList.toggle("open", open);
+  menuButton?.setAttribute("aria-expanded", String(open));
+  menuButton?.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+};
+menuButton?.addEventListener("click", () => setMenu(!mainNav?.classList.contains("open")));
+mainNav?.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
 
 /* ── Quality toggle ────────────────────────────────────────── */
 let quality: Quality = "high";

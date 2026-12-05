@@ -2,7 +2,6 @@
 .skip-link{position:fixed;z-index:100;top:8px;left:8px;transform:translateY(-150%);padding:10px 14px;background:#fff;color:#111;border-radius:4px}.skip-link:focus{transform:translateY(0)}
 .market-header{position:relative;z-index:10;min-height:76px;padding:12px clamp(18px,7vw,100px);display:flex;align-items:center;justify-content:space-between;gap:24px;border-bottom:1px solid var(--market-border);background:#090a0d}
 .market-brand img{width:142px;height:auto}.market-nav{display:flex;gap:30px;align-items:center;font-size:13px;font-weight:700}.market-nav a:hover,.market-footer a:hover{color:#ff5268}.market-header-actions{display:flex;align-items:center;gap:16px;font-weight:700;font-size:13px}.market-link{color:#fff}.market-menu{display:none;border:0;background:transparent;color:#fff;font-size:25px;padding:4px}
-.demo-notice{padding:10px clamp(18px,7vw,100px);color:#f9ddad;background:#382b18;border-bottom:1px solid rgba(255,208,112,.25);font-size:12px;line-height:1.55}.demo-notice strong{color:#ffe7b5}
 .market-footer{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:25px clamp(18px,7vw,100px);border-top:1px solid var(--market-border);color:var(--market-muted);font-size:12px}.market-footer>a:first-child{font-weight:800;color:#fff}
 .market-hero{min-height:390px;padding:70px clamp(20px,10vw,145px) 65px;background:radial-gradient(ellipse at 75% 35%,rgba(226,24,52,.28),transparent 40%),linear-gradient(115deg,#111319,#0b0c0f 65%)}.market-hero h1,.auth-intro h1,.dashboard-heading h1{font-size:clamp(42px,6.6vw,78px);margin:12px 0 18px}.market-hero h1 span,.auth-intro h1 span,.dashboard-heading h1 span{color:#ff3852}.market-hero>p:not(.eyebrow){max-width:560px;color:var(--market-muted);margin-bottom:22px}.eyebrow{color:#ff536a;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.13em;margin-bottom:8px}
 .market-content{padding:72px clamp(20px,7vw,100px) 90px;max-width:1480px;margin:auto}.section-heading,.dashboard-heading,.panel-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}.section-heading h2,.panel-heading h2,.auth-card h2{font-size:clamp(26px,3vw,38px)}.section-heading{margin-bottom:26px}
@@ -18,3 +17,62 @@
 @media(max-width:680px){.market-header{min-height:66px;padding:10px 18px}.market-brand img{width:125px}.market-menu{display:block}.market-nav{display:none;position:absolute;top:100%;left:0;right:0;padding:16px 20px 20px;background:#0a0b0e;border-bottom:1px solid var(--market-border);flex-direction:column;align-items:stretch;gap:2px}.market-nav.open{display:flex}.market-nav a{padding:10px}.market-header-actions{gap:11px}.demo-notice{padding:9px 18px;font-size:10.5px}.market-footer{align-items:flex-start;flex-direction:column;padding:22px 20px;gap:8px}.market-hero{min-height:auto;padding:58px 22px 53px}.market-content{padding:53px 18px 65px}.section-heading,.seller-banner{align-items:flex-start;flex-direction:column}.section-heading{gap:14px}.search-panel{grid-template-columns:1fr;padding:13px}.listing-grid{grid-template-columns:1fr}.listing-card{max-width:560px;width:100%;margin:auto}.listing-actions .button{font-size:10px}.seller-banner{padding:42px 22px}.auth-wrap{grid-template-columns:1fr;padding:44px 18px 60px;gap:24px}.auth-intro{padding:0}.auth-intro h1{font-size:48px}.demo-credentials{margin-top:23px}.auth-card{padding:19px}.dashboard-wrap{padding:33px 15px 55px}.dashboard-heading{align-items:flex-start}.dashboard-heading .button{padding:8px 10px;min-height:36px}.dashboard-heading h1{font-size:34px}.dashboard-stat-grid{gap:8px}.stat-card{padding:13px}.stat-card strong{font-size:25px}.stat-card small{font-size:9px}.dashboard-tabs{padding:7px}.dashboard-tab{padding:9px 11px}.dashboard-panel{padding:14px;min-height:280px}.panel-heading{align-items:flex-start;flex-direction:column;gap:10px}.panel-heading .button{width:100%}.record-card{flex-direction:column;gap:9px}.record-card>div:last-child{text-align:left}.overview-grid{grid-template-columns:1fr}.form-grid,.detail-grid{grid-template-columns:1fr}.detail-image{max-height:240px}.market-dialog{padding:20px}.bar-row{grid-template-columns:80px 1fr 25px;gap:7px}.table-wrap{margin:0 -1px}}
 @media(max-width:390px){.demo-shortcuts{grid-template-columns:1fr}.dashboard-heading h1{font-size:29px}.dashboard-stat-grid{grid-template-columns:1fr 1fr}.stat-card strong{font-size:22px}.listing-actions{flex-direction:column}.market-header-actions .market-link{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.listing-card,.listing-image img,.button{transition:none!important}.button:hover,.listing-card:hover{transform:none}}
+[hidden]{display:none!important}
+
+/* The budget filter has no select of its own — it arrives in the URL from the landing
+   search chips, so it gets a pill the visitor can dismiss. */
+.budget-pill{display:inline-flex;align-items:center;gap:7px;margin:0 0 12px;padding:5px 12px;border:1px solid var(--market-border);border-radius:20px;background:rgba(255,56,82,.14);color:#ff8c9a;font-size:11.5px;font-weight:700}
+.budget-pill:hover{border-color:#ff3852;color:#fff}
+.budget-pill span{font-size:13px;line-height:1}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   LIGHT THEME — marketplace
+   ═══════════════════════════════════════════════════════════════════════ */
+[data-theme=light] .marketplace-page{
+  --market-bg:#ffffff;--market-panel:#ffffff;--market-border:rgba(15,17,21,.12);
+  --market-muted:#5a616e;--market-accent:#c80f2f;
+  color:#0f1115;
+}
+[data-theme=light] .market-header{background:#fff;box-shadow:0 1px 3px rgba(15,17,21,.06)}
+[data-theme=light] .market-menu{color:#0f1115}
+[data-theme=light] .market-link,[data-theme=light] .market-footer>a:first-child{color:#0f1115}
+[data-theme=light] .market-nav a:hover,[data-theme=light] .market-footer a:hover{color:#c80f2f}
+[data-theme=light] .market-footer{background:#f6f7f9}
+[data-theme=light] .market-hero{background:radial-gradient(ellipse at 78% 30%,rgba(225,29,58,.1),transparent 45%),linear-gradient(115deg,#fdfdff,#f4f6fa 65%)}
+/* Light marketplace hero: the landing's showroom floor with a car on it, where dark has its red glow. */
+[data-theme=light] .market-hero{position:relative;overflow:hidden;isolation:isolate}
+[data-theme=light] .market-hero::before{content:"";position:absolute;z-index:-2;left:35%;right:-20%;bottom:-30%;height:80%;background:linear-gradient(rgba(225,29,58,.14) 1px,transparent 1px) 0 0/64px 64px,linear-gradient(90deg,rgba(15,17,21,.07) 1px,transparent 1px) 0 0/64px 64px;transform:perspective(600px) rotateX(62deg);transform-origin:50% 100%;-webkit-mask-image:radial-gradient(ellipse at 50% 100%,#000 30%,transparent 72%);mask-image:radial-gradient(ellipse at 50% 100%,#000 30%,transparent 72%);pointer-events:none}
+[data-theme=light] .market-hero::after{content:"";position:absolute;z-index:-1;right:clamp(10px,6vw,110px);bottom:34px;width:min(44vw,600px);aspect-ratio:900/540;background:url("/cars/taycan.webp") center/contain no-repeat;filter:drop-shadow(0 26px 22px rgba(15,17,21,.24));pointer-events:none}
+@media(max-width:980px){[data-theme=light] .market-hero::after,[data-theme=light] .market-hero::before{display:none}}
+[data-theme=light] :is(.market-hero h1 span,.auth-intro h1 span,.dashboard-heading h1 span,.eyebrow,.listing-tag){color:#c80f2f}
+[data-theme=light] .button-outline{background:#fff;border-color:rgba(15,17,21,.16);color:#0f1115}
+[data-theme=light] .button-outline:hover{background:#f1f3f7}
+[data-theme=light] .button-light{background:#13151a;color:#fff}
+[data-theme=light] .search-panel{background:#fff;box-shadow:0 2px 10px rgba(15,17,21,.05)}
+[data-theme=light] :is(.search-panel label,.stack-form label){color:#2a2f38}
+[data-theme=light] :is(.search-panel input,.search-panel select,.stack-form input,.stack-form select,.stack-form textarea,.dashboard-panel select){background:#fff;color:#0f1115}
+[data-theme=light] :is(.search-panel input::placeholder,.stack-form input::placeholder,.stack-form textarea::placeholder){color:#8b919d}
+[data-theme=light] .listing-card{background:#fff;box-shadow:0 2px 4px rgba(15,17,21,.04),0 12px 30px rgba(15,17,21,.07)}
+[data-theme=light] .listing-card:hover{border-color:rgba(225,29,58,.4);box-shadow:0 18px 44px rgba(225,29,58,.14)}
+[data-theme=light] .listing-image{background:#eceef2}
+[data-theme=light] :is(.listing-card h3,.text-button,.listing-price,.empty-panel h3){color:#0f1115}
+[data-theme=light] .text-button:hover{color:#c80f2f}
+[data-theme=light] .favorite-button{background:#fff;color:#c80f2f}
+[data-theme=light] .favorite-button[aria-pressed=true]{background:rgba(225,29,58,.1)}
+[data-theme=light] .seller-line strong{color:#2a2f38}
+[data-theme=light] .listing-specs span{color:#9aa0ab}
+[data-theme=light] .seller-banner{background:linear-gradient(110deg,rgba(225,29,58,.12),transparent 60%),#f6f7f9}
+[data-theme=light] .budget-pill{background:rgba(225,29,58,.09);color:#c80f2f}
+[data-theme=light] .budget-pill:hover{border-color:#c80f2f;color:#8f0a22}
+[data-theme=light] .market-dialog{background:#fff;color:#0f1115;box-shadow:0 30px 90px rgba(15,17,21,.3)}
+[data-theme=light] .market-dialog::backdrop{background:rgba(15,17,21,.5)}
+[data-theme=light] .icon-button{background:#fff;color:#0f1115}
+[data-theme=light] .detail-image{background:#eceef2}
+[data-theme=light] .detail-facts div{background:#f6f7f9}
+[data-theme=light] .detail-facts dd{color:#0f1115}
+[data-theme=light] .form-message{color:#0c7a40}
+[data-theme=light] .form-message:not(:empty){background:rgba(12,122,64,.08)}
+[data-theme=light] :focus-visible{outline-color:#c80f2f}
+@media(max-width:680px){[data-theme=light] .market-nav{background:#fff}}
+[data-theme=light] .market-brand{background:url("/xauto-logo-ink.png") center/contain no-repeat content-box}
+[data-theme=light] .market-brand img{visibility:hidden}

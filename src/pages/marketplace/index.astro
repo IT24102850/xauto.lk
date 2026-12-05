@@ -1,42 +1,45 @@
 ---
-import DemoLayout from "../../layouts/DemoLayout.astro";
+import SiteLayout from "../../layouts/SiteLayout.astro";
 ---
-<DemoLayout title="Browse cars" description="Search a curated demo selection of cars in Sri Lanka, save favourites, and contact the listed seller.">
+<SiteLayout title="Browse cars" description="Search cars from verified Sri Lankan dealers, compare prices in LKR and contact the dealer directly.">
   <section class="market-hero">
-    <p class="eyebrow">The xauto.lk marketplace · Demo inventory</p>
+    <p class="eyebrow">The xauto.lk marketplace · Verified dealers</p>
     <h1>Find the car<br><span>that feels right.</span></h1>
-    <p>Browse illustrative listings from local sellers. Ask a question or arrange a viewing directly with the demo vendor.</p>
+    <p>Every listing comes from a dealership our team has reviewed. Ask a question or arrange a viewing and the dealer gets back to you directly.</p>
     <a class="button button-outline" href="/showroom/">Explore the 3D showroom</a>
   </section>
   <section class="market-content" aria-labelledby="browse-title">
     <div class="section-heading">
-      <div><p class="eyebrow">Six hand-picked cars</p><h2 id="browse-title">Browse inventory</h2></div>
-      <a class="button button-red" href="/auth/?mode=signup">List your car</a>
+      <div><p class="eyebrow">Live dealer stock</p><h2 id="browse-title">Browse inventory</h2></div>
+      <a class="button button-red" href="/signup/?type=dealer">List your stock</a>
     </div>
     <div class="search-panel">
       <label class="search-field"><span>Search cars</span><input id="car-search" type="search" placeholder="Make, model or keyword" autocomplete="off"></label>
-      <label><span>Body style</span><select id="body-filter"><option value="">All body styles</option><option>Sedan</option><option>SUV</option><option>Coupe</option></select></label>
-      <label><span>Fuel</span><select id="fuel-filter"><option value="">All fuel types</option><option>Petrol</option><option>Hybrid</option><option>Electric</option></select></label>
-      <label><span>Sort by</span><select id="sort-cars"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="year">Newest year</option></select></label>
+      <label><span>Body style</span><select id="body-filter"><option value="">All body styles</option><option>Sedan</option><option>SUV</option><option>Coupe</option><option>Convertible</option><option>Hatchback</option><option>Wagon</option><option>Pickup</option><option>Van</option></select></label>
+      <label><span>Fuel</span><select id="fuel-filter"><option value="">All fuel types</option><option>Petrol</option><option>Diesel</option><option>Hybrid</option><option>Plug-in Hybrid</option><option>Electric</option></select></label>
+      <label><span>Sort by</span><select id="sort-cars"><option value="featured">Featured</option><option value="newest">Newly listed</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="year">Newest year</option></select></label>
     </div>
-    <p class="listing-count" id="listing-count" role="status" aria-live="polite"></p>
+    <p class="listing-count" id="listing-count" role="status" aria-live="polite">Loading cars…</p>
     <div class="listing-grid" id="listing-grid"></div>
     <p class="empty-state" id="empty-state" hidden>No matching cars. Try a different search or filter.</p>
+    <div style="display:flex;justify-content:center;margin-top:28px"><button class="button button-outline" id="load-more" type="button" hidden>Show more cars</button></div>
   </section>
   <section class="seller-banner">
-    <div><p class="eyebrow">Dealerships welcome</p><h2>Bring your inventory<br>to the right audience.</h2><p>Create a local vendor demo account and manage your listings in one place.</p></div>
-    <a class="button button-light" href="/auth/?mode=signup">Create vendor account</a>
+    <div><p class="eyebrow">Dealerships welcome</p><h2>Bring your inventory<br>to the right audience.</h2><p>Register your dealership to list stock, manage leads and run sales and invoicing from one workspace.</p></div>
+    <a class="button button-light" href="/signup/?type=dealer">Register your dealership</a>
   </section>
   <dialog class="market-dialog" id="inquiry-dialog" aria-labelledby="inquiry-title">
     <form method="dialog" class="dialog-close-form"><button class="icon-button" aria-label="Close enquiry">×</button></form>
-    <p class="eyebrow">Contact seller</p><h2 id="inquiry-title">Arrange a viewing</h2>
+    <p class="eyebrow">Contact dealer</p><h2 id="inquiry-title">Arrange a viewing</h2>
     <p id="inquiry-car" class="muted"></p>
-    <form id="inquiry-form" class="stack-form">
-      <input type="hidden" name="listingId" id="inquiry-listing">
-      <label>Your name<input name="name" autocomplete="name" required minlength="2"></label>
-      <label>Email address<input name="email" type="email" autocomplete="email" required></label>
-      <label>Message<textarea name="message" rows="3" placeholder="Ask a question or suggest a time to visit"></textarea></label>
-      <button class="button button-red" type="submit">Send demo enquiry</button>
+    <form id="inquiry-form" class="stack-form" novalidate>
+      <input type="hidden" name="vehicleId" id="inquiry-listing">
+      <label class="hp" aria-hidden="true" style="position:absolute;left:-9999px">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+      <label>Your name<input name="name" autocomplete="name" required minlength="2" maxlength="80"></label>
+      <label>Email address<input name="email" type="email" autocomplete="email" required maxlength="160"></label>
+      <label>Phone (optional)<input name="phone" type="tel" autocomplete="tel" maxlength="30"></label>
+      <label>Message<textarea name="message" rows="3" maxlength="2000" placeholder="Ask a question or suggest a time to visit"></textarea></label>
+      <button class="button button-red" type="submit">Send enquiry</button>
       <p class="form-message" id="inquiry-message" role="status" aria-live="polite"></p>
     </form>
   </dialog>
@@ -47,4 +50,4 @@ import DemoLayout from "../../layouts/DemoLayout.astro";
   <script>
     import "../../scripts/marketplace.ts";
   </script>
-</DemoLayout>
+</SiteLayout>

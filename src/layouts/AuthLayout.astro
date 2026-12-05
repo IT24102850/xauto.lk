@@ -1,0 +1,57 @@
+---
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/manrope";
+import "../styles/auth.css";
+import ThemeHead from "../components/ThemeHead.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
+interface Props { title: string; description: string; kicker: string; headline: string; accent: string; lede: string }
+const { title, description, kicker, headline, accent, lede } = Astro.props;
+---
+<!doctype html>
+<html lang="en-LK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <ThemeHead />
+  <meta name="theme-color" content="#08090c">
+  <meta name="description" content={description}>
+  <meta name="robots" content="noindex">
+  <title>{title} | xauto.lk</title>
+  <link rel="icon" href="/favicon.png" type="image/png">
+</head>
+<body class="auth-page">
+  <a class="auth-skip" href="#auth-form">Skip to form</a>
+  <div class="auth-shell">
+    <aside class="auth-stage" aria-hidden="true">
+      <canvas id="auth-canvas"></canvas>
+      <img class="auth-poster" src="/cars/ferrari.webp" alt="" width="900" height="540">
+      <div class="auth-stage-copy">
+        <a class="auth-brand" href="/" tabindex="-1"><img src="/xauto-logo.png" alt="" width="737" height="170"></a>
+        <p class="auth-kicker">{kicker}</p>
+        <h1 class="auth-headline">{headline}<br><span>{accent}</span></h1>
+        <p class="auth-lede">{lede}</p>
+        <ul class="auth-points">
+          <li><b>Verified dealers</b> every dealership is reviewed before it can list</li>
+          <li><b>Private by design</b> encrypted passwords, sessions you can revoke</li>
+          <li><b>Built for Sri Lanka</b> LKR pricing, local finance and trade-ins</li>
+        </ul>
+      </div>
+    </aside>
+    <main class="auth-panel" id="main">
+      <header class="auth-top">
+        <a class="auth-brand auth-brand-mobile" href="/" aria-label="xauto.lk home"><img src="/xauto-logo.png" alt="xauto.lk" width="737" height="170"></a>
+        <a class="auth-back" href="/">← Back to site</a>
+        <ThemeToggle compact />
+      </header>
+      <div class="auth-card"><slot /></div>
+      <footer class="auth-foot">© {new Date().getFullYear()} xauto.lk · <a href="/marketplace/">Browse cars</a> · <a href="/showroom/">3D showroom</a></footer>
+    </main>
+  </div>
+  <script>
+    const canvas = document.querySelector<HTMLCanvasElement>("#auth-canvas");
+    const wide = matchMedia("(min-width: 960px)").matches;
+    // The 3D stage only renders when it's visible (desktop); phones get the still poster.
+    if (canvas && wide) import("../scripts/auth-scene").then((m) => m.startAuthScene(canvas)).catch(() => canvas.closest(".auth-stage")?.classList.add("ready", "no-car"));
+  </script>
+</body>
+</html>

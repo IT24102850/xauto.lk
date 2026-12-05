@@ -1,0 +1,37 @@
+---
+import ConsoleLayout, { type Section } from "../../../layouts/ConsoleLayout.astro";
+const sections: Section[] = [
+  { id: "members", label: "Admin team", icon: "team" },
+  { id: "invites", label: "Invitations", icon: "inbox", count: true },
+  { id: "security", label: "My security", icon: "key" },
+  { id: "activity", label: "Security log", icon: "shield" },
+  { id: "back", label: "Back to console", icon: "back", href: "/admin/" },
+];
+---
+<ConsoleLayout title="Admin team & security" role="Admin team" sections={sections}>
+  <section class="deck" id="members">
+    <div class="deck-head"><div><span class="eyebrow">Access control</span><h2>Admin team</h2><p>Who can run xauto.lk. Owners manage this list; every change needs a fresh authenticator code and every owner gets an email about it.</p></div>
+      <div data-owner-only hidden><button class="btn primary" type="button" data-invite-open>+ Invite admin</button></div></div>
+    <div class="kpis" data-team-kpis><div class="kpi"><div class="skeleton"></div></div><div class="kpi"><div class="skeleton"></div></div><div class="kpi"><div class="skeleton"></div></div><div class="kpi"><div class="skeleton"></div></div></div>
+    <div class="team-grid" data-members style="margin-top:16px"></div>
+  </section>
+
+  <section class="deck" id="invites">
+    <div class="deck-head"><div><span class="eyebrow">Pending</span><h2>Invitations</h2><p>Links work once and expire after 48 hours. Only a hash of each link is stored, so a lost link can't be recovered, only cancelled and re-sent.</p></div></div>
+    <div class="slab"><div class="list" data-invites></div></div>
+  </section>
+
+  <section class="deck" id="security">
+    <div class="deck-head"><div><span class="eyebrow">You</span><h2>My security</h2><p>Your two-step verification and where you're signed in. Admin sessions end after 12 hours.</p></div></div>
+    <div class="grid g-2">
+      <div class="slab" data-my-mfa></div>
+      <div class="slab"><div class="card-title"><h3>Signed-in devices</h3><button class="btn sm danger" type="button" data-logout-all>Sign out everywhere</button></div><div class="list" data-sessions></div></div>
+    </div>
+  </section>
+
+  <section class="deck" id="activity">
+    <div class="deck-head"><div><span class="eyebrow">Audit</span><h2>Security log</h2><p>Admin sign-ins, failed codes, 2FA changes and team changes. Nothing here can be edited or deleted from the console.</p></div></div>
+    <div class="slab" data-table-security></div>
+  </section>
+  <script>import "../../../scripts/console/team.ts";</script>
+</ConsoleLayout>

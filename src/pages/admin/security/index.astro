@@ -1,0 +1,13 @@
+---
+import AuthLayout from "../../../layouts/AuthLayout.astro";
+---
+<AuthLayout title="Two-step verification" description="Set up two-step verification for your xauto.lk admin account."
+  kicker="Account security" headline="One password" accent="is not enough." lede="Admins can approve dealers, see every lead and move money. A code from your phone means a leaked password alone can't get anyone in.">
+  <div id="auth-form" data-mfa-root>
+    <h2>Two-step verification</h2>
+    <p class="sub" data-mfa-sub>Checking your account…</p>
+    <div class="alert error" role="alert" hidden data-alert></div>
+    <div data-mfa-body></div>
+  </div>
+  <script>import "../../../scripts/admin-security.ts";</script>
+</AuthLayout>

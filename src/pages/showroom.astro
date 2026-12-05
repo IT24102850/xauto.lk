@@ -1,4 +1,7 @@
 ---
+import AccountMenu from "../components/AccountMenu.astro";
+import ThemeHead from "../components/ThemeHead.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
 // src/pages/showroom.astro
 import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/manrope";
@@ -11,12 +14,20 @@ const description =
 const siteUrl = "https://xauto.lk/showroom/";
 const lkr = (n: number) => (n > 0 ? `LKR ${n.toLocaleString("en-LK")}` : "Price on request");
 const sides = ["card--right", "card--left"];
+const structuredData = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "AutoDealer", "@id": "https://xauto.lk/#dealer", name: "xauto.lk", url: "https://xauto.lk/", logo: "https://xauto.lk/xauto-logo.png", areaServed: "LK", address: { "@type": "PostalAddress", addressLocality: "Colombo", addressCountry: "LK" } },
+    { "@type": "WebPage", "@id": `${siteUrl}#webpage`, url: siteUrl, name: title, description, inLanguage: "en-LK", isPartOf: { "@id": "https://xauto.lk/#dealer" } },
+  ],
+});
 ---
 <!doctype html>
 <html lang="en-LK">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <ThemeHead />
   <meta name="theme-color" content="#05050a" />
   <meta name="description" content={description} />
   <title>{title}</title>
@@ -27,6 +38,7 @@ const sides = ["card--right", "card--left"];
   <meta property="og:description" content={description} />
   <meta property="og:url" content={siteUrl} />
   <meta property="og:type" content="website" />
+  <script type="application/ld+json" set:html={structuredData} />
 </head>
 
 <body class="showroom-page">
@@ -41,28 +53,17 @@ const sides = ["card--right", "card--left"];
     </div>
 
     <!-- ── Header ────────────────────────────────────────────── -->
-    <header class="header">
-      <a class="header__brand" href="/" aria-label="xauto.lk home">
-        <img src="/xauto-logo.png" alt="xauto.lk" width="173" height="40" />
-      </a>
-
-      <nav class="header__stations" aria-label="Showroom stations">
-        {stations.map((s) => (
-          <button class="station-pill" data-station={s.id}>
-            <span class="station-pill__dot"></span>
-            <span class="station-pill__label">{s.label}</span>
-          </button>
-        ))}
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="xauto.lk home"><img src="/xauto-logo.png" alt="" width="737" height="170" /></a>
+      <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+        <a href="/#home">Home</a><a href="/#experience">About us</a><a href="/#inventory">Collection</a><a href="/marketplace/">Browse all cars</a><a href="/showroom/" aria-current="page">3D showroom</a><a href="/#contact">Contact</a>
       </nav>
-
-      <div class="header__actions">
-        <span class="currency-badge">LKR · Sri Lanka</span>
-        <button id="quality-toggle" class="quality-toggle" type="button" aria-pressed="false">
-          Quality: High
-        </button>
-        <button id="reserve-btn" class="btn btn--primary inquire-btn" data-vehicle="ferrari-roma" type="button">
-          Reserve a car
-        </button>
+      <div class="header-right">
+        <button id="quality-toggle" class="link-btn" type="button" aria-pressed="false">Quality: High</button>
+        <button id="reserve-btn" class="sh-btn sh-btn-red inquire-btn" data-vehicle="ferrari-roma" type="button">Reserve a car</button>
+        <ThemeToggle compact />
+        <AccountMenu />
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav">☰</button>
       </div>
     </header>
 
@@ -198,7 +199,7 @@ const sides = ["card--right", "card--left"];
         <input type="hidden" name="reference" value="xauto.lk" />
 
         <div class="modal__actions">
-          <button class="btn btn--ghost" value="cancel">Cancel</button>
+          <button class="btn btn--ghost" value="cancel" formnovalidate>Cancel</button>
           <button class="btn btn--primary" value="submit">Send inquiry</button>
         </div>
       </form>

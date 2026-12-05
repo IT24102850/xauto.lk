@@ -1,41 +1,97 @@
 ---
-import DemoLayout from "../../layouts/DemoLayout.astro";
+import ConsoleLayout, { type Section } from "../../layouts/ConsoleLayout.astro";
+const sections: Section[] = [
+  { id: "overview", label: "Overview", icon: "overview" },
+  { id: "inventory", label: "Inventory", icon: "car" },
+  { id: "leads", label: "Leads", icon: "leads", count: true },
+  { id: "appointments", label: "Appointments", icon: "calendar", count: true },
+  { id: "sales", label: "Sales", icon: "sales" },
+  { id: "invoices", label: "Invoices", icon: "invoice", count: true },
+  { id: "expenses", label: "Expenses", icon: "expense" },
+  { id: "reports", label: "Reports", icon: "report" },
+  { id: "agent", label: "AI agent", icon: "ai", count: true },
+  { id: "settings", label: "Dealership", icon: "settings" },
+];
 ---
-<DemoLayout title="Vendor workspace" description="Manage demo vehicle listings, enquiries, orders and vendor profile.">
-  <section class="dashboard-wrap" data-required-role="vendor" hidden>
-    <div class="dashboard-heading">
-      <div><p class="eyebrow">Vendor workspace · Demo</p><h1>Good morning, <span id="welcome-name">vendor</span></h1><p class="muted" id="vendor-subtitle">Your listings, conversations and activity at a glance.</p></div>
-      <button class="button button-outline" type="button" data-sign-out>Sign out</button>
-    </div>
-    <div class="dashboard-stat-grid" id="vendor-stats"></div>
-    <div class="dashboard-layout">
-      <nav class="dashboard-tabs" aria-label="Vendor workspace sections">
-        <button class="dashboard-tab active" type="button" data-vendor-tab="inventory" aria-current="page">My inventory</button>
-        <button class="dashboard-tab" type="button" data-vendor-tab="inquiries">Enquiries</button>
-        <button class="dashboard-tab" type="button" data-vendor-tab="orders">Orders</button>
-        <button class="dashboard-tab" type="button" data-vendor-tab="analytics">Analytics</button>
-        <button class="dashboard-tab" type="button" data-vendor-tab="profile">Profile & settings</button>
-      </nav>
-      <section class="dashboard-panel" id="vendor-panel" aria-live="polite"></section>
+<ConsoleLayout title="Dealer workspace" role="Dealer workspace" sections={sections} agent>
+  <!-- Shown while the dealership is awaiting review, rejected or suspended -->
+  <section class="deck" id="pending" hidden>
+    <div class="slab pending-hero">
+      <div class="ring"><svg viewBox="0 0 24 24"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg></div>
+      <h2 data-pending-title>Your dealership is under review</h2>
+      <p data-pending-body>Our team checks every dealership before it can list cars. You'll get full access to inventory, CRM, sales and invoicing as soon as it's approved. Meanwhile, complete your profile so the review goes quickly.</p>
+      <div style="margin-top:22px"><button class="btn primary" data-edit-profile>Complete dealership profile</button></div>
     </div>
   </section>
-  <dialog class="market-dialog" id="listing-dialog" aria-labelledby="listing-form-title">
-    <form method="dialog" class="dialog-close-form"><button class="icon-button" aria-label="Close listing form">×</button></form>
-    <p class="eyebrow">Vendor inventory</p><h2 id="listing-form-title">Add a vehicle</h2>
-    <form id="listing-form" class="stack-form">
-      <input type="hidden" name="id">
-      <label>Listing title<input name="title" required minlength="3"></label>
-      <div class="form-grid">
-        <label>Make<input name="make" required></label><label>Model<input name="model" required></label>
-        <label>Year<input name="year" type="number" min="1990" max="2035" required></label><label>Price (LKR)<input name="price" type="number" min="1" required></label>
-        <label>Mileage (km)<input name="mileage" type="number" min="0" required></label>
-        <label>Fuel<select name="fuel"><option>Petrol</option><option>Hybrid</option><option>Electric</option><option>Diesel</option></select></label>
-        <label>Body style<select name="body"><option>Sedan</option><option>SUV</option><option>Coupe</option><option>Hatchback</option><option>Other</option></select></label>
+
+  <div data-approved hidden>
+    <section class="deck" id="overview">
+      <div class="deck-head"><div><span class="eyebrow">This month</span><h2>Overview</h2><p>Stock, pipeline and cash for <span data-user-sub></span>.</p></div>
+        <div class="chips"><button class="btn sm" data-goto="inventory" data-new-vehicle>+ Add vehicle</button><button class="btn sm" data-new-lead>+ Add lead</button></div></div>
+      <div class="kpis" data-kpis><div class="kpi"><div class="skeleton"></div></div><div class="kpi"><div class="skeleton"></div></div><div class="kpi"><div class="skeleton"></div></div><div class="kpi"><div class="skeleton"></div></div></div>
+      <div class="grid g-3-1" style="margin-top:16px">
+        <div class="slab"><div class="card-title"><h3>Revenue and gross profit</h3><small>Last 12 months · LKR</small></div><div data-chart-sales></div></div>
+        <div class="slab"><div class="card-title"><h3>Next 7 days</h3><small>Appointments</small></div><div class="list" data-upcoming></div></div>
       </div>
-      <label>Description<textarea name="description" rows="3" required></textarea></label>
-      <button class="button button-red" type="submit">Save demo listing</button>
-      <p class="form-message" id="listing-form-message" role="status"></p>
-    </form>
-  </dialog>
-  <script>import "../../scripts/vendor-dashboard.ts";</script>
-</DemoLayout>
+      <div class="grid g-2" style="margin-top:16px">
+        <div class="slab"><div class="card-title"><h3>Pipeline</h3><small>Leads by stage</small></div><div data-pipeline></div></div>
+        <div class="slab"><div class="card-title"><h3>Stock</h3><small>Vehicles by status</small></div><div data-stock></div></div>
+      </div>
+    </section>
+
+    <section class="deck" id="inventory">
+      <div class="deck-head"><div><span class="eyebrow">Inventory</span><h2>Vehicles</h2><p>Draft a listing, submit it for review, and track days in stock. Price-only edits stay live; other changes to a live listing go back to review.</p></div></div>
+      <div class="slab" data-table-vehicles></div>
+    </section>
+
+    <section class="deck" id="leads">
+      <div class="deck-head"><div><span class="eyebrow">CRM</span><h2>Leads pipeline</h2><p>Drag cards between stages. Open a card for notes, a test drive or to start a sale.</p></div>
+        <div class="chips"><button class="btn sm" data-lead-view="board" aria-pressed="true">Board</button><button class="btn sm" data-lead-view="table">Table</button><button class="btn sm primary" data-new-lead>+ Add lead</button></div></div>
+      <div class="slab" data-board></div>
+      <div class="slab" data-table-leads hidden></div>
+    </section>
+
+    <section class="deck" id="appointments">
+      <div class="deck-head"><div><span class="eyebrow">Calendar</span><h2>Appointments</h2><p>Test drives, viewings and deliveries. Double-booking a car is blocked.</p></div></div>
+      <div class="slab" data-table-appts></div>
+    </section>
+
+    <section class="deck" id="sales">
+      <div class="deck-head"><div><span class="eyebrow">Deals</span><h2>Sales</h2><p>Draft → confirmed (car reserved, commission set) → delivered (car sold). Cancelling releases the car and voids unpaid invoices.</p></div></div>
+      <div class="slab" data-table-sales></div>
+    </section>
+
+    <section class="deck" id="invoices">
+      <div class="deck-head"><div><span class="eyebrow">Finance</span><h2>Invoices</h2><p>Issue from a confirmed sale or manually, record payments, print or void.</p></div></div>
+      <div class="slab" data-table-invoices></div>
+    </section>
+
+    <section class="deck" id="expenses">
+      <div class="deck-head"><div><span class="eyebrow">Finance</span><h2>Expenses</h2><p>Reconditioning, transport, duty and registration on a specific car are added to its cost, so per-car profit stays honest.</p></div></div>
+      <div class="slab" data-table-expenses></div>
+    </section>
+
+    <section class="deck" id="reports">
+      <div class="deck-head"><div><span class="eyebrow">Analytics</span><h2>Reports</h2><p>Where the money comes from and where it goes.</p></div>
+        <div class="chips" data-report-range><button class="chip" data-m="3" aria-pressed="false">3M</button><button class="chip" data-m="6" aria-pressed="false">6M</button><button class="chip" data-m="12" aria-pressed="true">12M</button><button class="chip" data-m="24" aria-pressed="false">24M</button></div></div>
+      <div class="kpis" data-report-kpis></div>
+      <div class="grid g-2" style="margin-top:16px">
+        <div class="slab"><div class="card-title"><h3>Revenue by make</h3><small>Confirmed and delivered</small></div><div data-by-make></div></div>
+        <div class="slab"><div class="card-title"><h3>Profit by make</h3><small>Revenue minus landed cost</small></div><div data-profit-make></div></div>
+        <div class="slab"><div class="card-title"><h3>Expenses by category</h3></div><div data-by-cat></div></div>
+        <div class="slab"><div class="card-title"><h3>Lead sources</h3><small>Leads (won)</small></div><div data-sources></div></div>
+      </div>
+    </section>
+
+    <section class="deck" id="agent">
+      <div class="deck-head"><div><span class="eyebrow">Agentic AI</span><h2>xauto AI agent</h2><p>Ask in plain language. It reads your live inventory, leads and sales, and queues any change for your approval.</p></div></div>
+      <div class="slab agent" data-agent></div>
+    </section>
+
+    <section class="deck" id="settings">
+      <div class="deck-head"><div><span class="eyebrow">Settings</span><h2>Dealership</h2><p>Your public dealer profile. Password, sessions and sign-out-everywhere live in <a href="/account/#security" style="color:var(--red)">Account &amp; security</a>.</p></div></div>
+      <div class="slab" data-profile></div>
+    </section>
+  </div>
+  <script>import "../../scripts/console/vendor.ts";</script>
+</ConsoleLayout>

@@ -48,7 +48,11 @@ export function startConfigurator(root: HTMLElement, reduced: boolean) {
     }
   }
 
-  root.querySelectorAll<HTMLButtonElement>("[data-model]").forEach((b) => b.addEventListener("click", () => { press("[data-model]", b); void show(b.dataset.model as CarId); }));
+  const showroomLink = document.querySelector<HTMLAnchorElement>("[data-showroom-link]");
+  root.querySelectorAll<HTMLButtonElement>("[data-model]").forEach((b) => b.addEventListener("click", () => {
+    press("[data-model]", b); void show(b.dataset.model as CarId);
+    if (showroomLink) showroomLink.href = `/showroom/?car=${b.dataset.model}`; // "Explore the showroom" opens on this car
+  }));
   root.querySelectorAll<HTMLButtonElement>("[data-paint]").forEach((b) => b.addEventListener("click", () => { press("[data-paint]", b); car?.setPaint(Number(b.dataset.paint)); }));
   root.querySelectorAll<HTMLButtonElement>("[data-seat]").forEach((b) => b.addEventListener("click", () => {
     press("[data-seat]", b); car?.setSeat(Number(b.dataset.seat));

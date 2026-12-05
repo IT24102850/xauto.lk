@@ -1,5 +1,7 @@
 // src/data/vehicles.ts
 
+import type { CarId } from "../scripts/car-kit";
+
 export type BodyType = "Coupe" | "SUV" | "Sedan" | "EV";
 export type FuelType = "Petrol" | "Hybrid" | "Electric";
 
@@ -15,6 +17,8 @@ export interface Vehicle {
   transmission: string;
   /** Short marketing line shown on the station HUD card. */
   blurb: string;
+  /** Shared id with the landing collection + car-kit (realistic materials, deep links like /showroom/?car=taycan). */
+  carId?: CarId;
   /** Optional GLB path. If omitted, a procedural car is generated. */
   modelUrl?: string;
   /** How the loaded GLB should be scaled to the showroom. */
@@ -31,6 +35,7 @@ export interface Vehicle {
 export const vehicles: Vehicle[] = [
   {
     id: "ferrari-roma",
+    carId: "ferrari",
     name: "Ferrari Roma",
     tagline: "Performance Bay",
     bodyType: "Coupe",
@@ -55,6 +60,7 @@ export const vehicles: Vehicle[] = [
   },
   {
     id: "range-rover-sport",
+    carId: "range-rover",
     name: "Range Rover Sport",
     tagline: "Executive SUV Gallery",
     bodyType: "SUV",
@@ -79,6 +85,7 @@ export const vehicles: Vehicle[] = [
   },
   {
     id: "porsche-taycan",
+    carId: "taycan",
     name: "Porsche Taycan Turbo S",
     tagline: "Electric Atrium",
     bodyType: "EV",
@@ -103,6 +110,7 @@ export const vehicles: Vehicle[] = [
   },
   {
     id: "corvette-c7",
+    carId: "corvette",
     name: "Chevrolet Corvette Stingray",
     tagline: "American Coupe Bay",
     bodyType: "Coupe",
@@ -127,6 +135,7 @@ export const vehicles: Vehicle[] = [
   },
   {
     id: "tesla-model-3",
+    carId: "model-3",
     name: "Tesla Model 3",
     tagline: "Electric Sedan Bay",
     bodyType: "EV",
@@ -151,6 +160,7 @@ export const vehicles: Vehicle[] = [
   },
   {
     id: "bmw-m5-cs",
+    carId: "bmw-m5-cs",
     name: "BMW M5 CS",
     tagline: "Super Sedan Bay",
     bodyType: "Sedan",

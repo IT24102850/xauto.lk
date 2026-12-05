@@ -1,9 +1,20 @@
 ---
-import DemoLayout from "../layouts/DemoLayout.astro";
+/* Legacy entry point: sends signed-in users to their workspace, everyone else to sign in. */
+import ThemeHead from "../components/ThemeHead.astro";
 ---
-<DemoLayout title="Demo dashboard" description="Redirect to your xauto.lk demo workspace.">
-  <section class="auth-wrap"><div class="auth-card"><h1>Opening your <span>workspace.</span></h1><p id="dashboard-status" role="status">Checking your local demo session…</p><a class="button button-red" href="/auth/">Sign in</a></div></section>
+<!doctype html>
+<html lang="en-LK">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+  <ThemeHead />
+  <title>Opening your workspace | xauto.lk</title><link rel="icon" href="/favicon.png" type="image/png">
+  <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#07080b;color:#9aa0ad;font:15px system-ui,sans-serif}[data-theme=light] body{background:#f3f5f8;color:#5a616e}</style>
+</head>
+<body>
+  <p role="status">Opening your workspace…</p>
   <script>
-    import "../scripts/demo-dashboard.ts";
+    import { homeFor, me } from "../lib/api";
+    me().then((u) => location.replace(u ? homeFor(u) : "/signin/?next=/dashboard/"));
   </script>
-</DemoLayout>
+</body>
+</html>

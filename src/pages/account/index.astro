@@ -1,0 +1,50 @@
+---
+import ConsoleLayout, { type Section } from "../../layouts/ConsoleLayout.astro";
+const sections: Section[] = [
+  { id: "profile", label: "Profile", icon: "user" },
+  { id: "enquiries", label: "My enquiries", icon: "inbox" },
+  { id: "security", label: "Security", icon: "shield" },
+];
+---
+<ConsoleLayout title="Your account" role="Your account" sections={sections}>
+  <a slot="top" class="btn sm" data-dashboard hidden href="/">Open dashboard</a>
+  <section class="deck" id="profile">
+    <div class="deck-head"><div><span class="eyebrow">Account</span><h2>Profile</h2><p>How dealers and our team see you.</p></div></div>
+    <div class="slab">
+      <form class="fgrid" data-profile novalidate>
+        <div class="form-alert" hidden></div>
+        <label class="f"><span>Full name</span><input name="name" autocomplete="name" required minlength="2" maxlength="80"><small class="err" data-err="name"></small></label>
+        <label class="f"><span>Phone <em>(optional)</em></span><input name="phone" type="tel" autocomplete="tel" maxlength="22"><small class="err" data-err="phone"></small></label>
+        <label class="f"><span>Email</span><input name="email" type="email" disabled><small class="help">Contact support to change your sign-in email.</small></label>
+        <div class="f"><span>Account type</span><div data-role style="padding-top:10px"></div></div>
+        <div class="span2" style="display:flex;justify-content:flex-end"><button class="btn primary" type="submit">Save profile</button></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="deck" id="enquiries">
+    <div class="deck-head"><div><span class="eyebrow">Buying</span><h2>My enquiries</h2><p>Cars you've asked about while signed in, and where each one stands.</p></div><a class="btn sm primary" href="/marketplace/">Browse cars</a></div>
+    <div class="slab"><div class="list" data-enquiries><div class="skeleton"></div></div></div>
+  </section>
+
+  <section class="deck" id="security">
+    <div class="deck-head"><div><span class="eyebrow">Security</span><h2>Password and sessions</h2><p>Changing your password signs out every other device.</p></div></div>
+    <div class="grid g-2">
+      <div class="slab">
+        <div class="card-title"><h3>Change password</h3></div>
+        <form class="fgrid" data-password novalidate>
+          <div class="form-alert span2" hidden></div>
+          <label class="f span2"><span>Current password</span><input name="currentPassword" type="password" autocomplete="current-password" required><small class="err" data-err="currentPassword"></small></label>
+          <label class="f span2"><span>New password</span><input name="newPassword" type="password" autocomplete="new-password" required minlength="10"><small class="help">10+ characters with letters and numbers.</small><small class="err" data-err="newPassword"></small></label>
+          <label class="f span2"><span>Confirm new password</span><input name="confirm" type="password" autocomplete="new-password" required><small class="err" data-err="confirm"></small></label>
+          <div class="span2" style="display:flex;justify-content:flex-end"><button class="btn primary" type="submit">Update password</button></div>
+        </form>
+      </div>
+      <div class="slab">
+        <div class="card-title"><h3>Signed-in devices</h3><button class="btn sm danger" data-logout-all>Sign out everywhere</button></div>
+        <div class="list" data-sessions></div>
+      </div>
+    </div>
+  </section>
+  <script>import "../../scripts/console/account.ts";</script>
+</ConsoleLayout>

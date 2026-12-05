@@ -1,4 +1,5 @@
 import { collection, type Car } from "../data/collection";
+import { sendEnquiry } from "../lib/enquiry";
 
 const cars: Record<string, Car> = Object.fromEntries(collection.map((car) => [car.id, car]));
 
@@ -21,6 +22,7 @@ const dialogPrice = requireElement<HTMLElement>("#dialog-price");
 const dialogSpecs = requireElement<HTMLDListElement>("#dialog-specs");
 const dialogImage = requireElement<HTMLImageElement>("#dialog-image");
 const dialogInquiry = requireElement<HTMLButtonElement>("#dialog-inquiry");
+const dialog3d = requireElement<HTMLAnchorElement>("#dialog-3d");
 const dialogDescription = requireElement<HTMLParagraphElement>(".dialog-description");
 const successMessage = requireElement<HTMLElement>(".inquiry-success", inquiryForm);
 let lastFocused: HTMLElement | null = null;
@@ -40,6 +42,8 @@ function openDialog(car: Car | null): void {
       .map(([label, value]) => `<div class="dialog-spec"><dt>${label}</dt><dd>${value}</dd></div>`)
       .join("");
     dialogInquiry.hidden = false;
+    dialog3d.href = `/showroom/?car=${encodeURIComponent(car.id)}`;
+    dialog3d.hidden = false;
   } else {
     dialogTitle.textContent = "Let’s find your next drive.";
     dialogTrim.textContent = "Talk to our team";
@@ -50,6 +54,7 @@ function openDialog(car: Car | null): void {
     dialogImage.src = "/cars/taycan.webp";
     dialogImage.alt = "Black Porsche Taycan, studio render";
     dialogInquiry.hidden = true;
+    dialog3d.hidden = true;
   }
 
   inquiryForm.classList.toggle("visible", !car);
@@ -134,19 +139,19 @@ function getFormField(name: string): HTMLInputElement | HTMLTextAreaElement {
   return field;
 }
 
-inquiryForm.addEventListener("submit", (event: SubmitEvent) => {
+inquiryForm.addEventListener("submit", async (event: SubmitEvent) => {
   event.preventDefault();
   const name = getFormField("name").value.trim();
   const email = getFormField("email").value.trim();
   const message = getFormField("message").value.trim();
   const carName = dialogTitle.textContent ?? "";
-  const subject = encodeURIComponent(`xauto.lk enquiry — ${carName}`);
-  const body = encodeURIComponent(
-    `Hello xauto.lk,\n\nMy name is ${name}.\nEmail: ${email}\n\n${message || `I'd like to know more about ${carName}.`}\n\nPlease let me know the next steps.`,
-  );
-  successMessage.textContent = "Your email app will open with your enquiry. Please send the prepared message to reach our team.";
+  const submit = inquiryForm.querySelector<HTMLButtonElement>("button[type=submit]");
+  if (submit) submit.disabled = true;
+  const r = await sendEnquiry({ name, email, message: message || `I'd like to know more about ${carName}.`, vehicleLabel: carName || undefined, source: "website" });
+  if (submit) submit.disabled = false;
+  if (r.ok) inquiryForm.reset();
+  successMessage.textContent = r.message;
   successMessage.classList.add("visible");
-  window.location.href = `mailto:hello@xauto.lk?subject=${subject}&body=${body}`;
 });
 
 const inventoryCount = requireElement<HTMLSpanElement>(".inventory-count");

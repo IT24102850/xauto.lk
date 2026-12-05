@@ -1,0 +1,63 @@
+---
+/** Person icon with an account dropdown. Contents switch on the live session (see account-menu.ts). */
+---
+<div class="acct" data-acct>
+  <button class="acct-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="acct-menu" aria-label="Account">
+    <svg class="acct-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6.4" r="4.4"/><path d="M1.6 18.4C4.2 14.6 7.9 12.6 12 12.6s7.8 2 10.4 5.8C19.8 22.1 16.1 24 12 24S4.2 22.1 1.6 18.4Z"/></svg>
+    <span class="acct-initial" aria-hidden="true" hidden></span>
+  </button>
+  <div class="acct-menu" id="acct-menu" role="menu" hidden>
+    <div class="acct-out">
+      <p class="acct-title">Welcome to xauto.lk</p>
+      <p class="acct-sub">Sign in to manage enquiries, your dealership or the marketplace.</p>
+      <a class="acct-primary" role="menuitem" href="/signin/">Sign in</a>
+      <a class="acct-item" role="menuitem" href="/signup/">Create an account</a>
+      <a class="acct-item" role="menuitem" href="/signup/?type=dealer"><span>Become a dealer</span><small>List and sell your stock</small></a>
+    </div>
+    <div class="acct-in" hidden>
+      <div class="acct-who"><strong data-acct-name></strong><span data-acct-email></span><em data-acct-role></em></div>
+      <a class="acct-primary" role="menuitem" data-acct-home href="/account/">Open dashboard</a>
+      <a class="acct-item" role="menuitem" href="/account/#security">Account & security</a>
+      <button class="acct-item acct-signout" role="menuitem" type="button" data-acct-signout>Sign out</button>
+    </div>
+  </div>
+</div>
+<script>import "../scripts/account-menu.ts";</script>
+<style is:global>
+  .acct{position:relative;display:inline-flex}
+  .acct-btn{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);color:#fff;cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s;padding:0}
+  .acct-btn:hover,.acct-btn[aria-expanded="true"]{border-color:#ff3350;background:rgba(255,51,80,.12);box-shadow:0 0 0 4px rgba(255,51,80,.12)}
+  .acct-btn:focus-visible{outline:2px solid #ff3350;outline-offset:3px}
+  .acct-icon{width:19px;height:19px;fill:currentColor}
+  .acct-initial{font:700 14px/1 "Manrope Variable",system-ui,sans-serif}
+  .acct.signed-in .acct-btn{background:linear-gradient(135deg,#ff3350,#c20f2c);border-color:transparent}
+  .acct.signed-in .acct-icon{display:none}
+  .acct-menu{position:absolute;right:0;top:calc(100% + 12px);width:280px;padding:16px;border-radius:16px;background:rgba(17,18,23,.96);border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,51,80,.08);backdrop-filter:blur(18px);z-index:60;color:#fff;font:14px/1.5 "Manrope Variable",system-ui,sans-serif;transform-origin:top right;animation:acct-in .18s cubic-bezier(.2,.8,.2,1)}
+  .acct-menu::before{content:"";position:absolute;right:14px;top:-6px;width:12px;height:12px;transform:rotate(45deg);background:rgba(17,18,23,.96);border-left:1px solid rgba(255,255,255,.1);border-top:1px solid rgba(255,255,255,.1)}
+  @keyframes acct-in{from{opacity:0;transform:translateY(-6px) scale(.97)}}
+  .acct-title{font-weight:700;font-size:15px;margin:0 0 4px}
+  .acct-sub{color:#a3a8b3;font-size:12.5px;margin:0 0 14px}
+  .acct-primary{display:block;text-align:center;padding:11px 14px;border-radius:10px;background:linear-gradient(135deg,#ff3350,#c20f2c);color:#fff;font-weight:700;text-decoration:none;margin-bottom:8px;box-shadow:0 8px 22px rgba(225,29,58,.35)}
+  .acct-primary:hover{filter:brightness(1.08)}
+  .acct-item{display:flex;flex-direction:column;width:100%;text-align:left;padding:10px 12px;border-radius:10px;color:#e9ebf0;text-decoration:none;background:none;border:0;font:inherit;cursor:pointer}
+  .acct-item small{color:#8d93a0;font-size:12px}
+  .acct-item:hover,.acct-item:focus-visible{background:rgba(255,255,255,.06);outline:none}
+  .acct-who{display:flex;flex-direction:column;padding:2px 2px 14px;margin-bottom:12px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .acct-who span{color:#a3a8b3;font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
+  .acct-who em{font-style:normal;align-self:flex-start;margin-top:8px;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,51,80,.14);color:#ff7a8d}
+  .acct-signout{color:#ff7a8d}
+
+  /* Light theme */
+  [data-theme="light"] .acct-btn{border-color:rgba(15,17,21,.16);background:#fff;color:#2a2f38;box-shadow:0 1px 2px rgba(15,17,21,.06)}
+  [data-theme="light"] .acct-btn:hover,[data-theme="light"] .acct-btn[aria-expanded="true"]{border-color:#e11d3a;background:#fff5f6}
+  [data-theme="light"] .acct.signed-in .acct-btn{color:#fff;background:linear-gradient(135deg,#ff3350,#c20f2c)}
+  [data-theme="light"] .acct-menu{background:#fff;border-color:rgba(15,17,21,.1);box-shadow:0 26px 64px rgba(15,17,21,.18);color:#0f1115}
+  [data-theme="light"] .acct-menu::before{background:#fff;border-left-color:rgba(15,17,21,.1);border-top-color:rgba(15,17,21,.1)}
+  [data-theme="light"] .acct-sub,[data-theme="light"] .acct-who span{color:#5a616e}
+  [data-theme="light"] .acct-item{color:#2a2f38}
+  [data-theme="light"] .acct-item small{color:#6b7280}
+  [data-theme="light"] .acct-item:hover,[data-theme="light"] .acct-item:focus-visible{background:#f1f3f7}
+  [data-theme="light"] .acct-who{border-bottom-color:rgba(15,17,21,.1)}
+  [data-theme="light"] .acct-who em{background:rgba(225,29,58,.1);color:#c80f2f}
+  [data-theme="light"] .acct-signout{color:#c80f2f}
+</style>

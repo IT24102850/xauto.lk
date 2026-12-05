@@ -21,7 +21,7 @@ export const CARS: Record<CarId, CarSpec> = {
 };
 
 /** Photo-studio surroundings: dark room with large softboxes, which give paint its long highlights. */
-function studioEnvironment(renderer: THREE.WebGLRenderer) {
+export function studioEnvironment(renderer: THREE.WebGLRenderer) {
   const room = new THREE.Scene();
   room.add(new THREE.Mesh(new THREE.SphereGeometry(30, 32, 16), new THREE.MeshBasicMaterial({ color: 0x15161a, side: THREE.BackSide })));
   const box = (w: number, h: number, x: number, y: number, z: number, power: number, color = 0xffffff) => {
@@ -64,12 +64,14 @@ function contactShadow(w: number, d: number) {
   return mesh;
 }
 
+// One Draco decoder (and its worker pool) shared by every car on the page
+let draco: DRACOLoader | null = null;
+const sharedDraco = () => (draco ??= new DRACOLoader().setDecoderPath("/draco/gltf/"));
+
 export async function loadCar(id: CarId, renderer: THREE.WebGLRenderer) {
   const spec = CARS[id];
-  const draco = new DRACOLoader().setDecoderPath("/draco/gltf/");
-  const loader = new GLTFLoader().setDRACOLoader(draco).setMeshoptDecoder(MeshoptDecoder);
+  const loader = new GLTFLoader().setDRACOLoader(sharedDraco()).setMeshoptDecoder(MeshoptDecoder);
   const { scene: model } = await loader.loadAsync(spec.url);
-  draco.dispose();
 
   const made = new Map<THREE.Material, THREE.Material>();
   const byRole: Partial<Record<Role, THREE.MeshPhysicalMaterial[]>> = {};
