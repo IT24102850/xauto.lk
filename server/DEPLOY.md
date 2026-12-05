@@ -22,7 +22,7 @@ The browser only ever talks to the Vercel domain. `vercel.json` rewrites `/api/*
 4. Deploy, then open `https://<service>.onrender.com/api/health`. It should return `{"ok":true,"db":"up",…}`.
 
 ## 3. Vercel
-- If the Render URL isn't `https://xauto-api.onrender.com`, edit the destination in `/vercel.json` and redeploy.
+- The live API is `https://xauto-api-qfci.onrender.com`. If the service is ever recreated under a different URL, edit the destination in `/vercel.json` and redeploy.
 - No environment variables are needed on Vercel.
 
 ## 4. First sign-in
