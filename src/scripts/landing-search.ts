@@ -7,8 +7,10 @@
  */
 import { api, esc, lkrShort } from "../lib/api";
 import { collection } from "../data/collection";
+import { typeSpec } from "../lib/vehicle-types";
+import { photoAt } from "../lib/photo";
 
-interface Hit { id: string; make: string; model: string; variant?: string; year: number; bodyType: string; fuel: string; price: number; images: string[] }
+interface Hit { id: string; type?: string; make: string; model: string; variant?: string; year: number; bodyType?: string; fuel?: string; price: number; images: string[] }
 
 const form = document.querySelector<HTMLFormElement>("[data-omni]");
 const input = document.querySelector<HTMLInputElement>("#omni-input");
@@ -85,10 +87,11 @@ function mount(form: HTMLFormElement, input: HTMLInputElement, panel: HTMLElemen
   function carRows(hits: Hit[], q: string): string {
     return hits.map((c) => {
       const i = rows.push({ kind: "car", value: c.id, label: titleOf(c) }) - 1;
-      const img = c.images?.[0] ?? "/cars/ferrari.webp";
+      // A 48px row thumbnail should not pull a 1280px catalogue photo.
+      const img = photoAt(c.images?.[0], 120) || "/cars/ferrari.webp";
       return `<button class="omni-row omni-row-car" type="button" role="option" aria-selected="false" id="omni-row-${i}" data-row="${i}">
         <img class="omni-row-img" src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">
-        <span class="omni-row-main">${mark(titleOf(c), q)}<small>${esc(c.bodyType)} · ${esc(c.fuel)}</small></span>
+        <span class="omni-row-main">${mark(titleOf(c), q)}<small>${esc([c.type && c.type !== "car" ? typeSpec(c.type).one : null, c.bodyType, c.fuel].filter(Boolean).join(" · "))}</small></span>
         <span class="omni-row-price">${c.price > 0 ? esc(lkrShort(c.price)) : "On request"}</span>
       </button>`;
     }).join("");

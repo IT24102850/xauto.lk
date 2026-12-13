@@ -6,7 +6,7 @@ import { escapeRegex } from "../lib/http.js";
 import { adminMetrics, vendorMetrics } from "../lib/metrics.js";
 
 export type Scope = "admin" | "vendor";
-export interface ToolContext { scope: Scope; vendorId?: string; userId: string; conversationId: string }
+export interface ToolContext { scope: Scope; vendorId?: string; userId: string; conversationId?: string; via?: "chat" | "claude" }
 
 type Tool = Anthropic.Beta.BetaTool;
 const nullable = (type: string, extra: object = {}) => ({ type: [type, "null"], ...extra });
@@ -77,7 +77,7 @@ export const TOOL_LABELS: Record<string, string> = {
 
 /* ── Input validation (strict schemas guarantee shape; zod re-checks values and ids) ── */
 const n = <T extends z.ZodTypeAny>(s: T) => s.nullable();
-const INPUTS: Record<string, z.ZodTypeAny> = {
+export const INPUTS: Record<string, z.ZodObject<z.ZodRawShape>> = {
   get_business_overview: z.object({}),
   search_inventory: z.object({ query: n(z.string().max(80)), status: n(z.enum(VEHICLE_STATUS)), max_price: n(z.number().min(0)), limit: n(z.number().int().min(1).max(40)) }),
   list_leads: z.object({ stage: n(z.enum(LEAD_STAGES)), stale_days: n(z.number().int().min(1).max(365)), limit: n(z.number().int().min(1).max(40)) }),
@@ -112,8 +112,8 @@ const vid = (ctx: ToolContext) => (ctx.scope === "vendor" ? new mongoose.Types.O
 const own = (ctx: ToolContext): Record<string, unknown> => (ctx.scope === "vendor" ? { vendor: vid(ctx) } : {});
 
 async function queue(ctx: ToolContext, type: string, params: Record<string, unknown>, summary: string) {
-  const a = await AgentAction.create({ conversation: ctx.conversationId, requestedBy: ctx.userId, scope: ctx.scope, vendor: ctx.vendorId, type, params, summary });
-  return { queued: true, action_id: String(a._id), summary, note: "Queued for the user's approval in the dashboard. Nothing has changed yet." };
+  const a = await AgentAction.create({ conversation: ctx.conversationId || undefined, requestedBy: ctx.userId, scope: ctx.scope, vendor: ctx.vendorId, type, params, summary: ctx.via === "claude" ? `[Claude] ${summary}`.slice(0, 600) : summary });
+  return { queued: true, action_id: String(a._id), summary, note: "Queued for the user's approval in the xauto dashboard (AI agent → Approvals). Nothing has changed yet." };
 }
 
 const impl: Record<string, (input: any, ctx: ToolContext) => Promise<unknown>> = {

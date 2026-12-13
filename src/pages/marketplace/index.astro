@@ -1,10 +1,11 @@
 ---
 import SiteLayout from "../../layouts/SiteLayout.astro";
+import { CONDITIONS, FUELS, VEHICLE_TYPES } from "../../lib/vehicle-types";
 ---
-<SiteLayout title="Browse cars" description="Search cars from verified Sri Lankan dealers, compare prices in LKR and contact the dealer directly.">
+<SiteLayout title="Browse vehicles" description="Cars, motorbikes, three wheelers, vans, buses, lorries, machinery, tractors, boats and bicycles from verified Sri Lankan dealers. Compare prices in LKR and contact the dealer directly.">
   <section class="market-hero">
     <p class="eyebrow">The xauto.lk marketplace · Verified dealers</p>
-    <h1>Find the car<br><span>that feels right.</span></h1>
+    <h1>Find the vehicle<br><span>that feels right.</span></h1>
     <p>Every listing comes from a dealership our team has reviewed. Ask a question or arrange a viewing and the dealer gets back to you directly.</p>
     <a class="button button-outline" href="/showroom/">Explore the 3D showroom</a>
   </section>
@@ -13,16 +14,21 @@ import SiteLayout from "../../layouts/SiteLayout.astro";
       <div><p class="eyebrow">Live dealer stock</p><h2 id="browse-title">Browse inventory</h2></div>
       <a class="button button-red" href="/signup/?type=dealer">List your stock</a>
     </div>
+    <nav class="type-tabs" aria-label="Vehicle type">
+      <a href="/marketplace/" data-type="" aria-current="page">All vehicles</a>
+      {VEHICLE_TYPES.map((t) => <a href={`/marketplace/?type=${t.id}`} data-type={t.id} title={t.label !== t.short ? t.label : undefined}>{t.short}</a>)}
+    </nav>
     <div class="search-panel">
-      <label class="search-field"><span>Search cars</span><input id="car-search" type="search" placeholder="Make, model or keyword" autocomplete="off"></label>
-      <label><span>Body style</span><select id="body-filter"><option value="">All body styles</option><option>Sedan</option><option>SUV</option><option>Coupe</option><option>Convertible</option><option>Hatchback</option><option>Wagon</option><option>Pickup</option><option>Van</option></select></label>
-      <label><span>Fuel</span><select id="fuel-filter"><option value="">All fuel types</option><option>Petrol</option><option>Diesel</option><option>Hybrid</option><option>Plug-in Hybrid</option><option>Electric</option></select></label>
+      <label class="search-field"><span>Search</span><input id="car-search" type="search" placeholder="Make, model or keyword" autocomplete="off"></label>
+      <label><span>Body style</span><select id="body-filter"><option value="">All body styles</option></select></label>
+      <label><span>Condition</span><select id="condition-filter"><option value="">Any condition</option>{CONDITIONS.map((c) => <option>{c}</option>)}</select></label>
+      <label data-fuel-field><span>Fuel</span><select id="fuel-filter"><option value="">All fuel types</option>{FUELS.map((f) => <option>{f}</option>)}</select></label>
       <label><span>Sort by</span><select id="sort-cars"><option value="featured">Featured</option><option value="newest">Newly listed</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="year">Newest year</option></select></label>
     </div>
-    <p class="listing-count" id="listing-count" role="status" aria-live="polite">Loading cars…</p>
+    <p class="listing-count" id="listing-count" role="status" aria-live="polite">Loading vehicles…</p>
     <div class="listing-grid" id="listing-grid"></div>
-    <p class="empty-state" id="empty-state" hidden>No matching cars. Try a different search or filter.</p>
-    <div style="display:flex;justify-content:center;margin-top:28px"><button class="button button-outline" id="load-more" type="button" hidden>Show more cars</button></div>
+    <p class="empty-state" id="empty-state" hidden>No matching vehicles. Try a different type, search or filter.</p>
+    <div style="display:flex;justify-content:center;margin-top:28px"><button class="button button-outline" id="load-more" type="button" hidden>Show more</button></div>
   </section>
   <section class="seller-banner">
     <div><p class="eyebrow">Dealerships welcome</p><h2>Bring your inventory<br>to the right audience.</h2><p>Register your dealership to list stock, manage leads and run sales and invoicing from one workspace.</p></div>

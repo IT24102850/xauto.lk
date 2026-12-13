@@ -1,4 +1,5 @@
 import mongoose, { Schema } from "mongoose";
+import { BODIES, CONDITIONS, FUELS, TRANSMISSIONS, VEHICLE_TYPE_IDS } from "./taxonomy.js";
 
 const { ObjectId } = Schema.Types;
 const opts = { timestamps: true, versionKey: false } as const;
@@ -108,8 +109,7 @@ export const Vendor = mongoose.model("Vendor", vendorSchema);
 
 /* ── Inventory ────────────────────────────────────────────────────────── */
 export const VEHICLE_STATUS = ["draft", "pending", "active", "reserved", "sold", "rejected"] as const;
-export const FUELS = ["Petrol", "Diesel", "Hybrid", "Plug-in Hybrid", "Electric"] as const;
-export const BODIES = ["Sedan", "SUV", "Coupe", "Convertible", "Hatchback", "Wagon", "Pickup", "Van", "Other"] as const;
+export { BODIES, CONDITIONS, FUELS, TRANSMISSIONS, VEHICLE_TYPE_IDS };
 const vehicleSchema = new Schema({
   vendor: { type: ObjectId, ref: "Vendor", required: true, index: true },
   stockNo: { type: String, trim: true, maxlength: 40 },
@@ -118,15 +118,41 @@ const vehicleSchema = new Schema({
   model: { type: String, required: true, trim: true, maxlength: 80 },
   variant: { type: String, trim: true, maxlength: 80 },
   year: { type: Number, required: true, min: 1950, max: 2100 },
-  bodyType: { type: String, enum: BODIES, default: "Sedan" },
-  fuel: { type: String, enum: FUELS, default: "Petrol" },
-  transmission: { type: String, enum: ["Automatic", "Manual"], default: "Automatic" },
-  mileage: { type: Number, min: 0, default: 0 },
+  type: { type: String, enum: VEHICLE_TYPE_IDS, default: "car" },
+  condition: { type: String, enum: CONDITIONS, default: "Used" },
+  bodyType: { type: String, enum: BODIES },
+  // Only set for types they apply to (see taxonomy.ts): a bicycle has no fuel, gearbox or odometer.
+  fuel: { type: String, enum: FUELS },
+  transmission: { type: String, enum: TRANSMISSIONS },
+  engineCc: { type: Number, min: 0, max: 100000 },
+  mileage: { type: Number, min: 0 },
   color: { type: String, trim: true, maxlength: 40 },
   price: { type: Number, required: true, min: 0 },
   costPrice: { type: Number, min: 0, default: 0 },
   status: { type: String, enum: VEHICLE_STATUS, default: "draft", index: true },
   images: [{ type: String, maxlength: 600 }],
+  /**
+   * Attribution for any image that isn't the dealer's own, aligned by index with `images`.
+   * Catalogue listings use freely-licensed photographs of the model rather than of the exact
+   * unit, and those licences require the credit to be shown wherever the photo is — so it is
+   * stored with the listing instead of being reconstructed at render time.
+   */
+  imageCredits: [{
+    _id: false,
+    index: { type: Number, min: 0 },
+    author: { type: String, trim: true, maxlength: 160 },
+    licence: { type: String, trim: true, maxlength: 60 },
+    source: { type: String, trim: true, maxlength: 400 },
+  }],
+  /**
+   * What the photos actually show, when they aren't the dealer's own:
+   *   "model"        a photograph of this make and model, but not of this unit
+   *   "similar"      a photograph of a comparable machine from the same maker
+   *   "illustration" our drawn artwork, because no photo was available
+   * Unset means the dealer's own photos. The listing page says which, so nobody assumes
+   * they're looking at the vehicle in the yard.
+   */
+  photoBasis: { type: String, enum: ["model", "similar", "illustration"] },
   description: { type: String, trim: true, maxlength: 5000 },
   features: [{ type: String, trim: true, maxlength: 80 }],
   location: { type: String, trim: true, maxlength: 80 },
@@ -137,6 +163,7 @@ const vehicleSchema = new Schema({
 }, opts);
 vehicleSchema.index({ make: "text", model: "text", variant: "text", description: "text" });
 vehicleSchema.index({ status: 1, price: 1 });
+vehicleSchema.index({ status: 1, type: 1, price: 1 });
 clean(vehicleSchema);
 export const Vehicle = mongoose.model("Vehicle", vehicleSchema);
 
@@ -331,3 +358,55 @@ const agentActionSchema = new Schema({
 }, opts);
 clean(agentActionSchema);
 export const AgentAction = mongoose.model("AgentAction", agentActionSchema);
+
+/* ── Claude connector (OAuth 2.1 for the MCP server) ──────────────────── */
+export const OAUTH_SCOPES = ["xauto:read", "xauto:write"] as const;
+/** Clients registered through Dynamic Client Registration. Claude registers one per fresh connection, so unused ones expire. */
+const oauthClientSchema = new Schema({
+  clientId: { type: String, required: true, unique: true },
+  secretEnc: String, // AES-GCM; only confidential clients have one
+  secretExpiresAt: Number, // seconds since epoch, as RFC 7591 reports it
+  issuedAt: Number,
+  metadata: { type: Schema.Types.Mixed, required: true }, // client_name, redirect_uris, grant types… as registered
+  expiresAt: Date, // set until the client completes a sign-in, then cleared
+}, opts);
+oauthClientSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+export const OAuthClient = mongoose.model("OAuthClient", oauthClientSchema);
+
+/** One authorization request: waits for the user's decision on the consent screen, then carries the one-time code. */
+const oauthGrantSchema = new Schema({
+  requestId: { type: String, required: true, unique: true },
+  clientId: { type: String, required: true },
+  redirectUri: { type: String, required: true },
+  codeChallenge: { type: String, required: true },
+  scopes: [{ type: String, enum: OAUTH_SCOPES }],
+  state: { type: String, maxlength: 1000 },
+  resource: String,
+  user: { type: ObjectId, ref: "User" },
+  status: { type: String, enum: ["pending", "approved", "denied", "used"], default: "pending" },
+  codeHash: { type: String, index: { unique: true, sparse: true } },
+  codeExpiresAt: Date,
+  connection: { type: ObjectId, ref: "OAuthConnection" },
+  expiresAt: { type: Date, required: true },
+}, opts);
+oauthGrantSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+export const OAuthGrant = mongoose.model("OAuthGrant", oauthGrantSchema);
+
+/** A user's live connection to a client: the current access + refresh token pair (hashed). Refresh tokens rotate. */
+const oauthConnectionSchema = new Schema({
+  user: { type: ObjectId, ref: "User", required: true, index: true },
+  clientId: { type: String, required: true },
+  clientName: { type: String, maxlength: 120 },
+  scopes: [{ type: String, enum: OAUTH_SCOPES }],
+  resource: { type: String, required: true },
+  accessHash: { type: String, required: true, unique: true },
+  accessExpiresAt: { type: Date, required: true },
+  refreshHash: { type: String, required: true, unique: true },
+  prevRefreshHash: { type: String, index: true }, // the rotated-out refresh token, to catch replays
+  refreshExpiresAt: { type: Date, required: true },
+  lastUsedAt: Date,
+  revokedAt: Date,
+}, opts);
+oauthConnectionSchema.index({ refreshExpiresAt: 1 }, { expireAfterSeconds: 0 });
+clean(oauthConnectionSchema, ["accessHash", "refreshHash", "prevRefreshHash"]);
+export const OAuthConnection = mongoose.model("OAuthConnection", oauthConnectionSchema);

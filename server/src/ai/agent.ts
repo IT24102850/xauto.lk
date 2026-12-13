@@ -122,7 +122,7 @@ export async function describeVehicle(v: Record<string, unknown>) {
   const response = await client.beta.messages.create({
     ...requestBase(model, effort === "high" ? "medium" : effort),
     max_tokens: 4000,
-    system: "You write vehicle listings for xauto.lk, a Sri Lankan marketplace for luxury, performance and electric cars. Write 90–140 words of plain prose (no headings, no bullet points, no emojis, no invented facts): open with what makes this car desirable, then condition, key specs and who it suits. Use only details given. Return only the listing text.",
+    system: "You write vehicle listings for xauto.lk, a Sri Lankan marketplace for every kind of vehicle: cars, motorbikes, three wheelers, vans, buses, lorries, heavy machinery, tractors, boats and bicycles. Write 90–140 words of plain prose (no headings, no bullet points, no emojis, no invented facts) suited to the vehicle type given: open with what makes this vehicle desirable, then condition, key specs and who it suits (a family, a business, a hire operator, a farmer…). Use only details given. Return only the listing text.",
     messages: [{ role: "user", content: `Vehicle data:\n${JSON.stringify(v, null, 2)}` }],
   });
   if (response.stop_reason === "refusal") throw new AiUnavailable("The AI couldn't write this description.");

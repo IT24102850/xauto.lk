@@ -73,8 +73,16 @@ test("the light-theme landing hero is a working search bar", () => {
   assert.match(html, /id="omni-input"[\s\S]*?name="q"/);
   assert.match(html, /role="combobox"/);
   assert.match(html, /id="omni-panel"[^>]*role="listbox"/);
-  for (const href of ["/marketplace/?body=SUV", "/marketplace/?fuel=Electric", "/marketplace/?maxPrice=30000000"]) {
-    assert.ok(html.includes(href.replace("&", "&amp;")) || html.includes(href), `category chip links to ${href}`);
+  // Chips deep-link into the marketplace. Assert the contract (a /marketplace/ link whose
+  // filters the marketplace actually reads), not the exact set, so retuning them is free.
+  const chips = [...html.matchAll(/class="omni-chip" href="([^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, "&"));
+  assert.ok(chips.length >= 4, `expected a row of category chips, found ${chips.length}`);
+  const READS = new Set(["type", "body", "fuel", "q", "sort", "maxPrice", "minPrice", "condition"]);
+  for (const href of chips) {
+    assert.ok(href.startsWith("/marketplace/"), `chip points into the marketplace: ${href}`);
+    for (const key of new URLSearchParams(href.split("?")[1] ?? "").keys()) {
+      assert.ok(READS.has(key), `marketplace reads the "${key}" filter used by ${href}`);
+    }
   }
   // Both heroes ship in the markup; CSS decides which one is in the layout, so neither
   // is removed with a hidden attribute that assistive tech would also have to honour.

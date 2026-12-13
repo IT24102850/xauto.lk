@@ -146,6 +146,7 @@ ai.post("/actions/:id/reject", async (req, res) => {
 /* ── One-shot helpers ─────────────────────────────────────────────────── */
 ai.post("/describe-vehicle", rateLimit({ windowMs: 60 * 60 * 1000, limit: 40, keyGenerator: (req) => String(req.user?._id) }), async (req, res) => {
   const v = parse(z.object({
+    type: z.string().max(40).optional(), condition: z.string().max(20).optional(), engineCc: z.coerce.number().optional(),
     make: z.string().max(60), model: z.string().max(80), variant: z.string().max(80).optional(), year: z.coerce.number().int(),
     mileage: z.coerce.number().optional(), fuel: z.string().max(30).optional(), transmission: z.string().max(20).optional(), bodyType: z.string().max(30).optional(),
     color: z.string().max(40).optional(), features: z.array(z.string().max(80)).max(40).optional(), notes: z.string().max(1000).optional(),

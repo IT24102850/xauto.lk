@@ -104,8 +104,8 @@ const structuredData = {
           <div class="omni-bar">
             <svg class="omni-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 4 4"></path></svg>
             <input class="omni-input" id="omni-input" name="q" type="search" enterkeyhint="search"
-              placeholder="Search cars — make, model, body style or budget"
-              aria-label="Search cars" role="combobox" aria-expanded="false" aria-controls="omni-panel" aria-autocomplete="list" aria-describedby="omni-hint">
+              placeholder="Search vehicles — make, model, type or budget"
+              aria-label="Search vehicles" role="combobox" aria-expanded="false" aria-controls="omni-panel" aria-autocomplete="list" aria-describedby="omni-hint">
             <button class="omni-clear" type="button" aria-label="Clear search" data-omni-clear hidden>
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m5.5 5.5 9 9M14.5 5.5l-9 9"></path></svg>
             </button>
@@ -120,11 +120,13 @@ const structuredData = {
         </form>
 
         <div class="omni-chips" role="group" aria-label="Browse by category">
-          <a class="omni-chip" href="/marketplace/">All cars</a>
-          <a class="omni-chip" href="/marketplace/?body=SUV">SUVs</a>
-          <a class="omni-chip" href="/marketplace/?body=Sedan">Sedans</a>
-          <a class="omni-chip" href="/marketplace/?body=Coupe">Coupés</a>
-          <a class="omni-chip" href="/marketplace/?fuel=Electric">Electric</a>
+          <a class="omni-chip" href="/marketplace/">All vehicles</a>
+          <a class="omni-chip" href="/marketplace/?type=car">Cars</a>
+          <a class="omni-chip" href="/marketplace/?type=car&amp;body=SUV">SUVs</a>
+          <a class="omni-chip" href="/marketplace/?type=motorbike">Motorbikes</a>
+          <a class="omni-chip" href="/marketplace/?type=three-wheeler">Three wheelers</a>
+          <a class="omni-chip" href="/marketplace/?type=van">Vans</a>
+          <a class="omni-chip" href="/marketplace/?type=lorry">Lorries</a>
           <a class="omni-chip" href="/marketplace/?fuel=Hybrid">Hybrid</a>
           <a class="omni-chip" href="/marketplace/?maxPrice=30000000&amp;sort=price-low">Under LKR 30M</a>
         </div>
@@ -140,19 +142,34 @@ const structuredData = {
           <a class="omni-sell" href="/signup/?type=dealer">Sell your car</a>
         </div>
       </div>
-      <!-- The showroom floor: the collection glides past on a reflective floor; each car opens its 3D bay. -->
-      <div class="search-showcase" role="region" aria-label="In the showroom now">
-        <div class="showcase-track">
-          {[...collection, ...collection].map((car, i) => {
-            const copy = i >= collection.length;
-            return (
-              <a class="showcase-car" href={`/showroom/?car=${car.id}`} tabindex={copy ? -1 : undefined} aria-hidden={copy ? "true" : undefined}>
-                <img src={car.image} alt={copy ? "" : `${car.name} in the 3D showroom`} width="900" height="540" loading="lazy" decoding="async">
-                <span class="showcase-name">{car.name}<b>{car.price}</b></span>
-              </a>
-            );
-          })}
+      <!-- Car select: the collection takes turns on a red turntable (light theme). See scripts/podium.ts. -->
+      <div class="podium" data-podium role="region" aria-roledescription="carousel" aria-label="Car select" tabindex="-1">
+        <img class="pod-poster" src="/cars/taycan.webp" alt="" width="900" height="540" aria-hidden="true">
+        <canvas aria-hidden="true"></canvas>
+        <div class="pod-select">
+          <div class="pod-select-head"><span>Car select</span><a href="/marketplace/">All cars</a></div>
+          <div class="pod-select-row">
+            <button class="pod-arrow" type="button" data-pod-prev aria-label="Previous car"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <span class="pod-brand" data-pod-brand>Porsche</span>
+            <strong class="pod-model" data-pod-model>Taycan Turbo S</strong>
+            <button class="pod-arrow" type="button" data-pod-next aria-label="Next car"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          </div>
         </div>
+        <div class="pod-load" data-pod-load><span>Loading</span><i></i><b>0%</b></div>
+        <div class="pod-foot">
+          <div class="pod-stats">
+            <div class="pod-stat" data-stat="accel"><span>Acceleration</span><i></i><b>2.8 s</b></div>
+            <div class="pod-stat" data-stat="top"><span>Top speed</span><i></i><b>260 km/h</b></div>
+            <div class="pod-stat" data-stat="handling"><span>Handling</span><i></i><b>9.2 / 10</b></div>
+          </div>
+          <div class="pod-cta">
+            <span class="pod-price" data-pod-price>LKR 108.0M</span>
+            <button class="pod-btn" type="button" data-pod-details data-car="taycan">Details</button>
+            <a class="pod-btn primary" data-pod-3d href="/showroom/?car=taycan">View in 3D</a>
+          </div>
+        </div>
+        <div class="pod-dots" data-pod-dots role="tablist" aria-label="Choose a car"></div>
+        <p class="sr-only" aria-live="polite" data-pod-live></p>
       </div>
       <button class="search-scroll" type="button" data-scroll-cue>See the collection</button>
     </div>
@@ -275,6 +292,7 @@ const structuredData = {
   import "../scripts/showroom.ts";
   import "../scripts/landing.ts";
   import "../scripts/landing-search.ts";
+  import "../scripts/podium-boot.ts";
 </script>
 </body>
 </html>

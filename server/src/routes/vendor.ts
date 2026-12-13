@@ -2,13 +2,15 @@ import mongoose from "mongoose";
 import { Router, type Request } from "express";
 import { z } from "zod";
 import {
-  APPT_TYPES, Appointment, BODIES, EXPENSE_CATEGORIES, Expense, FUELS, Invoice, LEAD_STAGES, Lead, Sale, Vehicle, Vendor, getSettings, nextNumber,
+  APPT_TYPES, Appointment, BODIES, CONDITIONS, EXPENSE_CATEGORIES, Expense, FUELS, Invoice, TRANSMISSIONS, VEHICLE_TYPE_IDS, LEAD_STAGES, Lead, Sale, Vehicle, Vendor, getSettings, nextNumber,
 } from "../models.js";
 import { audit } from "../lib/audit.js";
 import { requireApprovedVendor, requireRole } from "../lib/auth.js";
 import { crud } from "../lib/crud.js";
+import { MAX_IMAGES, deleteUploads, imageRef } from "../lib/images.js";
 import { HttpError, assertId, badRequest, conflict, escapeRegex, notFound, objectId, paging, parse } from "../lib/http.js";
 import { vendorMetrics } from "../lib/metrics.js";
+import { typeSpec } from "../taxonomy.js";
 
 export const vendor = Router();
 vendor.use(requireRole("vendor"));
@@ -49,12 +51,29 @@ const VehicleBase = z.object({
   stockNo: opt(str(40)), vin: opt(str(40)),
   make: str(60).min(1, "Make is required"), model: str(80).min(1, "Model is required"), variant: opt(str(80)),
   year: z.coerce.number().int().min(1950).max(new Date().getFullYear() + 1),
-  bodyType: z.enum(BODIES).default("Sedan"), fuel: z.enum(FUELS).default("Petrol"), transmission: z.enum(["Automatic", "Manual"]).default("Automatic"),
-  mileage: z.coerce.number().int().min(0).max(2_000_000).default(0), color: opt(str(40)),
+  type: z.enum(VEHICLE_TYPE_IDS).default("car"), condition: z.enum(CONDITIONS).default("Used"),
+  bodyType: opt(z.enum(BODIES)), fuel: opt(z.enum(FUELS)), transmission: opt(z.enum(TRANSMISSIONS)),
+  engineCc: opt(z.coerce.number().int().min(0).max(100_000)), mileage: opt(z.coerce.number().int().min(0).max(2_000_000)), color: opt(str(40)),
   price: z.coerce.number().min(0).max(5e10), costPrice: z.coerce.number().min(0).max(5e10).default(0),
-  images: z.array(z.string().trim().url().max(600)).max(20).default([]),
+  images: z.array(imageRef).max(MAX_IMAGES).default([]),
   description: opt(str(5000)), features: z.array(str(80)).max(40).default([]), location: opt(str(80)),
 });
+/**
+ * Keep a listing's specs consistent with its vehicle type: the body style must belong to the type,
+ * and fields that don't apply (a bicycle's fuel, a boat's mileage) are never stored.
+ * When an edit changes the type, specs left over from the old type are cleared.
+ */
+function fitSpecs(data: Record<string, any>, current?: { type?: string; bodyType?: string | null }) {
+  const spec = typeSpec(data.type ?? current?.type);
+  const typeChanged = "type" in data && data.type !== current?.type;
+  const body = "bodyType" in data ? data.bodyType : current?.bodyType;
+  if (body && !spec.bodies.includes(body)) {
+    if ("bodyType" in data) throw badRequest("Please check the highlighted fields.", { fields: { bodyType: `Pick a ${spec.one.toLowerCase()} body style` } });
+    data.bodyType = undefined;
+  }
+  const applies = { fuel: spec.fuel, transmission: spec.gearbox, mileage: spec.mileage, engineCc: spec.engine };
+  for (const [k, on] of Object.entries(applies)) if (!on && (k in data || typeChanged)) data[k] = undefined;
+}
 // Vendors may move a car between draft / submitted / live / reserved; "active" needs admin approval unless auto-approve is on.
 const vendorStatus = z.enum(["draft", "pending", "active", "reserved"]);
 crud(vendor, {
@@ -63,23 +82,41 @@ crud(vendor, {
   update: VehicleBase.partial().extend({ status: vendorStatus.optional() }),
   search: ["make", "model", "variant", "stockNo", "vin"],
   async beforeCreate(_req, data) {
+    fitSpecs(data);
     if (data.status === "active") return { status: (await getSettings()).autoApproveListings ? "active" : "pending", listedAt: new Date() };
     return {};
   },
   async beforeUpdate(_req, doc, data) {
     if (doc.status === "sold") throw conflict("Sold vehicles can't be edited. Cancel the sale first.");
+    fitSpecs(data, doc);
+    // A photo dropped from the list is no longer reachable, so reclaim its storage.
+    if (data.images) {
+      const kept = new Set<string>(data.images);
+      void deleteUploads((doc.images ?? []).filter((u: string) => !kept.has(u)));
+      // Attribution is keyed by position, so re-align it on the new order and drop any
+      // credit whose photo has gone. A licensed photo without its credit is a licence breach.
+      const was: string[] = doc.images ?? [];
+      const byUrl = new Map((doc.imageCredits ?? []).map((c: any) => [was[c.index], c]));
+      doc.imageCredits = data.images
+        .map((u: string, index: number) => { const c: any = byUrl.get(u); return c ? { index, author: c.author, licence: c.licence, source: c.source } : null; })
+        .filter(Boolean);
+      // Once every borrowed photo is gone, these are the dealer's own pictures.
+      if (!doc.imageCredits.length) doc.photoBasis = undefined;
+    }
     if (data.status === "active" && !["active", "reserved"].includes(doc.status)) {
       data.status = (await getSettings()).autoApproveListings ? "active" : "pending";
     }
     if (data.status === "active" && !doc.listedAt) doc.listedAt = new Date();
     // Any content change on a live listing goes back to review unless auto-approve is on.
-    const contentChanged = ["make", "model", "year", "price", "description", "images"].some((k) => k in data);
+    const contentChanged = ["type", "make", "model", "year", "price", "description", "images"].some((k) => k in data);
     if (doc.status === "active" && contentChanged && !(await getSettings()).autoApproveListings && !("status" in data)) {
       if ("price" in data && Object.keys(data).length === 1) return; // price-only edits stay live
       data.status = "pending";
     }
   },
   canDelete: (doc) => (doc.status === "sold" ? "Sold vehicles are kept for your records and can't be deleted." : null),
+  // Photos we host are the listing's own; nothing else points at them once it's gone.
+  afterDelete: (doc) => deleteUploads(doc.images),
 });
 
 /* ── Leads / CRM ──────────────────────────────────────────────────────── */

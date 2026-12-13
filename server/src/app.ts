@@ -13,6 +13,9 @@ import { publicRoutes } from "./routes/public.js";
 import { vendor } from "./routes/vendor.js";
 import { admin } from "./routes/admin.js";
 import { ai } from "./routes/ai.js";
+import { oauth } from "./routes/oauth.js";
+import { uploads } from "./routes/uploads.js";
+import { mountConnector } from "./mcp/index.js";
 
 export function createApp() {
   const app = express();
@@ -28,6 +31,9 @@ export function createApp() {
   app.get("/api/health", (_req, res) => {
     res.json({ ok: true, db: mongoose.connection.readyState === 1 ? "up" : "down", time: new Date().toISOString() });
   });
+
+  // Claude connector: OAuth endpoints and the MCP server at the origin root (called by Claude's servers, not browsers).
+  mountConnector(app);
 
   /*
    * CSRF: cookies are SameSite=Lax, and every state-changing request must also carry the custom
@@ -49,6 +55,8 @@ export function createApp() {
   app.use("/api/vendor", vendor);
   app.use("/api/admin", admin);
   app.use("/api/ai", ai);
+  app.use("/api/oauth", oauth);
+  app.use("/api/uploads", uploads);
   app.use("/api", (_req, _res, next) => next(new HttpError(404, "Not found.", "not_found")));
   app.use(errorHandler);
   return app;

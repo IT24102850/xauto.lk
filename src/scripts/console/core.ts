@@ -1,4 +1,5 @@
 import { ApiError, api, esc, homeFor, me, signOut, type ApiUser } from "../../lib/api";
+import { type ImageField, imageFieldHtml, mountImageField } from "./image-field";
 export { api, esc, ApiError };
 
 /* ── Gate: redirect away unless the signed-in user has the right role ──── */
@@ -54,7 +55,7 @@ export const fail = (err: unknown) => toast(err instanceof Error && err.message 
 
 /* ── Modal forms ──────────────────────────────────────────────────────── */
 export interface Field {
-  name: string; label: string; type?: "text" | "number" | "email" | "tel" | "date" | "datetime-local" | "select" | "textarea" | "checkbox" | "url" | "password";
+  name: string; label: string; type?: "text" | "number" | "email" | "tel" | "date" | "datetime-local" | "select" | "textarea" | "checkbox" | "url" | "password" | "images";
   options?: [string, string][]; required?: boolean; placeholder?: string; span?: 2; help?: string; min?: number; max?: number; step?: string; optional?: boolean;
   ai?: (form: HTMLFormElement) => Promise<string>; // adds a "Write with AI" button that fills this field
 }
@@ -69,6 +70,7 @@ function fieldHtml(f: Field, values: any) {
   const help = f.help ? `<small class="help">${esc(f.help)}</small>` : "";
   const err = `<small class="err" data-err="${esc(f.name)}"></small>`;
   const cls = `f${f.span === 2 || f.type === "textarea" ? " span2" : ""}`;
+  if (f.type === "images") return imageFieldHtml(f.name, f.label, f.help);
   if (f.type === "checkbox") return `<label class="f check span2"><input type="checkbox" name="${esc(f.name)}" ${v ? "checked" : ""}><span>${esc(f.label)}</span></label>`;
   if (f.type === "select") return `<label class="${cls}" for="${id}">${label}<select id="${id}" name="${esc(f.name)}" ${req}>${(f.options ?? []).map(([val, lbl]) => `<option value="${esc(val)}" ${String(v ?? "") === val ? "selected" : ""}>${esc(lbl)}</option>`).join("")}</select>${help}${err}</label>`;
   if (f.type === "textarea") return `<label class="${cls}" for="${id}">${label}<textarea id="${id}" name="${esc(f.name)}" ${req} placeholder="${esc(f.placeholder ?? "")}">${esc(v ?? "")}</textarea>${help}${err}</label>`;
@@ -90,6 +92,13 @@ export function openForm(o: { title: string; submit?: string; fields: Field[]; v
   const form = dlg.querySelector("form")!;
   const alertEl = dlg.querySelector<HTMLElement>(".form-alert")!;
   dlg.addEventListener("close", () => dlg.remove());
+  // Photo pickers hold their own state (upload progress, order), so they get a controller
+  // instead of being read off form.elements at submit time.
+  const photos = new Map<string, ImageField>();
+  for (const f of o.fields.filter((x) => x.type === "images")) {
+    const host = dlg.querySelector<HTMLElement>(`[data-photos="${CSS.escape(f.name)}"]`);
+    if (host) photos.set(f.name, mountImageField(host, get(o.values ?? {}, f.name) ?? []));
+  }
   dlg.querySelectorAll<HTMLButtonElement>("[data-ai]").forEach((b) => b.addEventListener("click", async () => {
     const f = o.fields.find((x) => x.name === b.dataset.ai)!;
     const target = form.elements.namedItem(f.name) as HTMLTextAreaElement;
@@ -104,6 +113,14 @@ export function openForm(o: { title: string; submit?: string; fields: Field[]; v
     const data: any = {};
     const errs: Record<string, string> = {};
     for (const f of o.fields) {
+      const shots = photos.get(f.name);
+      if (shots) {
+        if (shots.busy()) { errs[f.name] = "Wait for the photos to finish uploading."; continue; }
+        const urls = shots.value();
+        if (f.required && !urls.length) errs[f.name] = "Add at least one photo";
+        set(data, f.name, urls);
+        continue;
+      }
       const el = form.elements.namedItem(f.name) as HTMLInputElement | null;
       if (!el) continue;
       let v: unknown = f.type === "checkbox" ? el.checked : el.value.trim();

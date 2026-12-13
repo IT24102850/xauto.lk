@@ -2,12 +2,12 @@ import {
   act, ago, api, badge, confirmDialog, date, dateTime, esc, fail, initShell, kpi, lkr, openForm, requireRole, short, showDialog, table, titleCase, toast, type Field,
 } from "./core";
 import { hbars, lineChart, seriesColor } from "./charts";
+import { photoAt } from "../../lib/photo";
 import { mountAgent } from "./agent";
+import { CONDITIONS, FUELS, TRANSMISSIONS, VEHICLE_TYPES, specLine, typeSpec } from "../../lib/vehicle-types";
 
 const STAGES = ["new", "contacted", "qualified", "test_drive", "negotiation", "won", "lost"] as const;
 const STAGE_COLOR: Record<string, string> = { new: "#338ced", contacted: "#6aabf1", qualified: "#9aa0ad", test_drive: "#ff3350", negotiation: "#fbb315", won: "#0aac23", lost: "#dc3c3d" };
-const BODIES = ["Sedan", "SUV", "Coupe", "Convertible", "Hatchback", "Wagon", "Pickup", "Van", "Other"];
-const FUELS = ["Petrol", "Diesel", "Hybrid", "Plug-in Hybrid", "Electric"];
 const SOURCES = ["walk-in", "phone", "website", "showroom", "marketplace", "referral", "other"];
 const EXP_CATS = ["reconditioning", "transport", "import_duty", "registration", "marketing", "rent", "salaries", "utilities", "other"];
 const opts = (xs: readonly string[]): [string, string][] => xs.map((x) => [x, titleCase(x)]);
@@ -129,21 +129,24 @@ function vehicleForm(v: any | null, done: () => void) {
   const fields: Field[] = [
     { name: "make", label: "Make", required: true, placeholder: "Toyota" }, { name: "model", label: "Model", required: true, placeholder: "Land Cruiser" },
     { name: "variant", label: "Variant", optional: true, placeholder: "ZX 3.3 D" }, { name: "year", label: "Year", type: "number", required: true, min: 1950, max: new Date().getFullYear() + 1 },
-    { name: "bodyType", label: "Body", type: "select", options: opts(BODIES) }, { name: "fuel", label: "Fuel", type: "select", options: opts(FUELS) },
-    { name: "transmission", label: "Transmission", type: "select", options: opts(["Automatic", "Manual"]) }, { name: "mileage", label: "Mileage (km)", type: "number", min: 0 },
+    { name: "type", label: "Vehicle type", type: "select", options: VEHICLE_TYPES.map((t) => [t.id, t.label]) }, { name: "condition", label: "Condition", type: "select", options: CONDITIONS.map((c) => [c, c]) },
+    { name: "bodyType", label: "Body", type: "select", options: typeSpec(v?.type).bodies.map((b) => [b, b]) }, { name: "fuel", label: "Fuel", type: "select", options: FUELS.map((f) => [f, f]) },
+    { name: "transmission", label: "Transmission", type: "select", options: TRANSMISSIONS.map((t) => [t, t]) }, { name: "engineCc", label: "Engine (cc)", type: "number", min: 0, optional: true, placeholder: "1500" },
+    { name: "mileage", label: "Mileage (km)", type: "number", min: 0 },
     { name: "price", label: "Asking price (LKR)", type: "number", required: true, min: 0 }, { name: "costPrice", label: "Landed cost (LKR)", type: "number", min: 0, help: "Private. Used for profit reports." },
     { name: "color", label: "Colour", optional: true }, { name: "location", label: "Location", optional: true },
     { name: "stockNo", label: "Stock no.", optional: true }, { name: "vin", label: "VIN / chassis no.", optional: true },
     { name: "features", label: "Features", type: "textarea", optional: true, placeholder: "Sunroof, 360 camera, Leather seats", help: "Comma separated" },
-    { name: "images", label: "Photo URLs", type: "textarea", optional: true, placeholder: "https://…/front.jpg", help: "One https:// URL per line. The first is the cover photo." },
+    { name: "images", label: "Photos", type: "images", optional: true, help: "Buyers skip listings without photos. Drag to reorder - the first is the cover." },
     {
       name: "description", label: "Description", type: "textarea", optional: true,
       ai: async (form) => {
         const g = (n: string) => (form.elements.namedItem(n) as HTMLInputElement).value.trim();
         if (!g("make") || !g("model") || !g("year")) throw new Error("Fill in make, model and year first.");
+        const t = typeSpec(g("type"));
         const { text } = await api<{ text: string }>("/ai/describe-vehicle", { body: {
-          make: g("make"), model: g("model"), variant: g("variant") || undefined, year: Number(g("year")), mileage: Number(g("mileage")) || undefined,
-          fuel: g("fuel"), transmission: g("transmission"), bodyType: g("bodyType"), color: g("color") || undefined,
+          type: t.one, condition: g("condition"), engineCc: t.engine ? Number(g("engineCc")) || undefined : undefined, make: g("make"), model: g("model"), variant: g("variant") || undefined, year: Number(g("year")), mileage: t.mileage ? Number(g("mileage")) || undefined : undefined,
+          fuel: t.fuel ? g("fuel") : undefined, transmission: t.gearbox ? g("transmission") : undefined, bodyType: g("bodyType"), color: g("color") || undefined,
           features: g("features").split(",").map((s) => s.trim()).filter(Boolean),
         } });
         return text;
@@ -153,21 +156,46 @@ function vehicleForm(v: any | null, done: () => void) {
   ];
   if (v?.status === "pending") fields[fields.length - 1].options!.unshift(["pending", "Awaiting review"]);
   if (v?.status === "rejected") fields[fields.length - 1].options!.unshift(["rejected", "Rejected (edit, then submit)"]);
-  openForm({
+  const dlg = openForm({
     title: v ? `Edit ${carName(v)}` : "Add a vehicle", submit: v ? "Save changes" : "Add vehicle",
     intro: v?.moderationNote ? `<span class="badge warning">Reviewer note</span> ${esc(v.moderationNote)}` : undefined,
-    values: v ? { ...v, images: (v.images ?? []).join("\n"), features: (v.features ?? []).join(", ") } : { year: new Date().getFullYear(), mileage: 0, status: "draft", costPrice: 0 },
+    values: v ? { type: "car", condition: "Used", ...v, images: v.images ?? [], features: (v.features ?? []).join(", ") } : { type: "car", condition: "Used", year: new Date().getFullYear(), mileage: 0, status: "draft", costPrice: 0 },
     fields,
     async onSubmit(d) {
-      if (typeof d.images === "string") d.images = d.images.split(/\s+/).filter(Boolean);
       if (typeof d.features === "string") d.features = d.features.split(",").map((s: string) => s.trim()).filter(Boolean);
       if (v && d.status === v.status) delete d.status;
+      // Only send specs that apply to this type (the API drops the rest anyway).
+      const t = typeSpec(d.type);
+      if (!t.fuel) delete d.fuel;
+      if (!t.gearbox) delete d.transmission;
+      if (!t.mileage) delete d.mileage;
+      if (!t.engine) delete d.engineCc;
       const r = await api<{ item: any }>(v ? `/vendor/vehicles/${v.id}` : "/vendor/vehicles", { method: v ? "PATCH" : "POST", body: d });
       toast(r.item.status === "pending" ? "Saved. It's in the review queue." : "Vehicle saved.", "good");
       done();
     },
   });
+  // The type decides which body styles exist and which specs apply (no fuel for a bicycle, no km for a boat).
+  const form = dlg.querySelector("form")!;
+  const el = <T extends HTMLElement>(n: string) => form.elements.namedItem(n) as unknown as T;
+  const typeSel = el<HTMLSelectElement>("type"), bodySel = el<HTMLSelectElement>("bodyType");
+  const show = (n: string, on: boolean) => { const f = el<HTMLElement>(n).closest<HTMLElement>(".f")!; f.style.display = on ? "" : "none"; };
+  const sync = () => {
+    const t = typeSpec(typeSel.value), keep = bodySel.value;
+    bodySel.innerHTML = t.bodies.map((b) => `<option value="${esc(b)}">${esc(b)}</option>`).join("");
+    bodySel.value = (t.bodies as readonly string[]).includes(keep) ? keep : t.bodies[0];
+    show("fuel", t.fuel); show("transmission", t.gearbox); show("mileage", t.mileage); show("engineCc", t.engine);
+    const [make, model] = EXAMPLES[t.id] ?? EXAMPLES.car;
+    el<HTMLInputElement>("make").placeholder = make; el<HTMLInputElement>("model").placeholder = model;
+  };
+  typeSel.addEventListener("change", sync);
+  sync();
 }
+/** Placeholder make / model per type, so the form reads right for a three wheeler or an excavator. */
+const EXAMPLES: Record<string, [string, string]> = {
+  car: ["Toyota", "Aqua"], motorbike: ["Honda", "Dio"], "three-wheeler": ["Bajaj", "RE 4S"], van: ["Toyota", "KDH"], bus: ["Ashok Leyland", "Viking"],
+  lorry: ["Isuzu", "Elf"], "heavy-duty": ["Komatsu", "PC200"], tractor: ["Kubota", "L4508"], boat: ["Yamaha", "23 ft FRP"], bicycle: ["Giant", "Talon 3"],
+};
 
 /* ── Lead form + detail ───────────────────────────────────────────────── */
 async function leadForm(l: any | null, done: () => void) {
@@ -385,8 +413,8 @@ function mountTables() {
     statuses: opts(["draft", "pending", "active", "reserved", "sold", "rejected"]),
     toolbar: `<button class="btn sm primary" data-new-vehicle>+ Add vehicle</button>`,
     columns: [
-      { label: "", render: (v) => v.images?.[0] ? `<img class="thumb" src="${esc(v.images[0])}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="thumb"></span>` },
-      { label: "Vehicle", cls: "primary-cell", render: (v) => `<strong>${esc(carName(v))}</strong><span>${esc([v.variant, v.fuel, v.transmission, v.stockNo && `#${v.stockNo}`].filter(Boolean).join(" · "))}</span>` },
+      { label: "", render: (v) => v.images?.[0] ? `<img class="thumb" src="${esc(photoAt(v.images[0], 120))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="thumb"></span>` },
+      { label: "Vehicle", cls: "primary-cell", render: (v) => `<strong>${esc(carName(v))}</strong><span>${esc([typeSpec(v.type).one, v.variant, ...specLine(v, { condition: false }).filter((x) => !x.endsWith(" km")), v.stockNo && `#${v.stockNo}`].filter(Boolean).join(" · "))}</span>` },
       { label: "Status", render: (v) => badge(v.status) + (v.moderationNote && v.status === "rejected" ? `<br><small style="color:var(--dim)">${esc(v.moderationNote)}</small>` : "") },
       { label: "Price", cls: "num", render: (v) => lkr(v.price) },
       { label: "Margin", cls: "num", render: (v) => (v.costPrice ? lkr(v.price - v.costPrice) : "—") },

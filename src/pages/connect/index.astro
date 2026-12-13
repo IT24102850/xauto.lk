@@ -1,0 +1,41 @@
+---
+import AuthLayout from "../../layouts/AuthLayout.astro";
+---
+<AuthLayout title="Connect Claude" description="Connect Claude to your xauto.lk account, and manage the apps you've connected."
+  kicker="Claude connector" headline="Your marketplace," accent="inside Claude." lede="Ask Claude to find vehicles, follow up your enquiries, or, for dealers and admins, read the pipeline and queue changes you approve in xauto.">
+  <h2 data-connect-title>Connect Claude</h2>
+  <p class="sub" data-connect-sub>Checking…</p>
+  <div class="alert error" role="alert" hidden data-alert></div>
+
+  <!-- Consent: shown when Claude sends you here to approve a connection -->
+  <form class="form" data-consent hidden novalidate>
+    <div class="consent-app">
+      <div class="consent-logos" aria-hidden="true"><span class="consent-logo app" data-app-initial>C</span><i></i><img src="/xauto-logo.png" alt="" class="consent-logo xa"></div>
+      <p><b data-app-name>Claude</b> wants to connect to your xauto.lk account <b data-account></b>.</p>
+      <p class="consent-host">After you decide, you'll be sent to <b data-redirect-host></b></p>
+      <p class="alert error" data-loopback hidden>This app only returns to an address on your own computer. Continue only if you just started this from Claude Code or another app on this device.</p>
+    </div>
+    <fieldset class="consent-scopes">
+      <legend>It will be able to</legend>
+      <label class="check"><input type="checkbox" checked disabled><span><b>Read</b>: search the marketplace, your account and enquiries<span data-role-read></span>.</span></label>
+      <label class="check" data-write-row><input type="checkbox" name="write" checked><span><b>Act for you</b>: send enquiries to dealers<span data-role-write></span>. You can untick this.</span></label>
+    </fieldset>
+    <p class="consent-note">Claude never sees your password. You can disconnect it here at any time.</p>
+    <div class="consent-actions">
+      <button class="ghost-btn" type="button" data-deny>Cancel</button>
+      <button class="submit" type="submit" data-allow>Allow</button>
+    </div>
+  </form>
+
+  <!-- Manage: shown when you open this page yourself -->
+  <section class="connect-manage" data-manage hidden>
+    <div class="mfa-head">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+      <div><strong>Add xauto.lk to Claude</strong><span>In Claude, open <b>Settings → Connectors → Add custom connector</b>, name it <b>xauto.lk</b> and paste this URL. Claude then sends you back here to approve.</span></div>
+    </div>
+    <div class="mfa-secret"><span data-mcp-url>…</span><button type="button" data-copy-url>Copy</button></div>
+    <h3 class="connect-h3">Connected apps</h3>
+    <ul class="connect-list" data-connections><li class="connect-empty">Loading…</li></ul>
+  </section>
+  <script>import "../../scripts/connect.ts";</script>
+</AuthLayout>

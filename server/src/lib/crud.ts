@@ -20,6 +20,8 @@ interface CrudOptions<C, U> {
   beforeCreate?: (req: Request, data: C) => Promise<Record<string, unknown>> | Record<string, unknown>;
   beforeUpdate?: (req: Request, doc: any, data: U) => Promise<void> | void;
   canDelete?: (doc: any) => string | null;
+  /** Runs once the document is gone — for cleaning up what it owned, e.g. uploaded photos. */
+  afterDelete?: (doc: any) => Promise<void> | void;
 }
 
 /** Standard list / get / create / update / delete endpoints with tenant scoping and an audit trail. */
@@ -69,6 +71,7 @@ export function crud<C extends object, U extends object>(router: Router, o: Crud
     const blocked = o.canDelete?.(doc);
     if (blocked) { res.status(409).json({ error: { code: "conflict", message: blocked } }); return; }
     await doc.deleteOne();
+    await o.afterDelete?.(doc);
     await audit(req, `${o.label.toLowerCase()}.delete`, o.label, doc._id, `Deleted ${o.label.toLowerCase()}`);
     res.json({ ok: true });
   });

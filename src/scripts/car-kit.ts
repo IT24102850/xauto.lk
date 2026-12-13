@@ -68,10 +68,10 @@ function contactShadow(w: number, d: number) {
 let draco: DRACOLoader | null = null;
 const sharedDraco = () => (draco ??= new DRACOLoader().setDecoderPath("/draco/gltf/"));
 
-export async function loadCar(id: CarId, renderer: THREE.WebGLRenderer) {
+export async function loadCar(id: CarId, renderer: THREE.WebGLRenderer, onProgress?: (fraction: number) => void) {
   const spec = CARS[id];
   const loader = new GLTFLoader().setDRACOLoader(sharedDraco()).setMeshoptDecoder(MeshoptDecoder);
-  const { scene: model } = await loader.loadAsync(spec.url);
+  const { scene: model } = await loader.loadAsync(spec.url, onProgress && ((e) => { if (e.total) onProgress(e.loaded / e.total); }));
 
   const made = new Map<THREE.Material, THREE.Material>();
   const byRole: Partial<Record<Role, THREE.MeshPhysicalMaterial[]>> = {};

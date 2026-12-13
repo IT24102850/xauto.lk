@@ -1,7 +1,9 @@
 import { act, ago, api, badge, confirmDialog, date, dateTime, esc, fail, initShell, kpi, lkr, openForm, requireRole, short, table, titleCase, toast } from "./core";
 import { hbars, lineChart, seriesColor } from "./charts";
+import { photoAt } from "../../lib/photo";
 import { mountAgent } from "./agent";
 import type { ApiUser } from "../../lib/api";
+import { listingTag, specLine } from "../../lib/vehicle-types";
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const carName = (v: any) => (v ? `${v.year ?? ""} ${v.make ?? ""} ${v.model ?? ""}`.trim() : "—");
@@ -62,9 +64,9 @@ async function loadApprovals(t: ReturnType<typeof mountTables>) {
       <div class="row"><button class="btn sm primary" data-v="approved">Approve</button><button class="btn sm danger" data-v="rejected">Reject</button></div></div>`).join("")
     : `<div class="empty">No dealerships waiting.</div>`;
   $("[data-approve-listings]").innerHTML = ls.items.length ? ls.items.map((v: any) => `<div class="approve-card" data-id="${v.id}">
-      ${v.images?.[0] ? `<img src="${esc(v.images[0])}" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#1b1d24">` : ""}
+      ${v.images?.[0] ? `<img src="${esc(photoAt(v.images[0], 500))}" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#1b1d24">` : ""}
       <h4>${esc(carName(v))} ${v.variant ? `<small style="color:var(--dim)">${esc(v.variant)}</small>` : ""}</h4>
-      <p><b style="color:var(--text)">${lkr(v.price)}</b> · ${esc([v.fuel, v.transmission, `${(v.mileage ?? 0).toLocaleString("en-LK")} km`].join(" · "))}</p>
+      <p><b style="color:var(--text)">${lkr(v.price)}</b> · ${esc([listingTag(v), ...specLine(v)].join(" · "))}</p>
       <p>${esc(v.vendor?.name ?? "—")} ${v.vendor?.status !== "approved" ? badge(v.vendor?.status) : ""}</p>
       ${v.description ? `<p>${esc(v.description.slice(0, 200))}${v.description.length > 200 ? "…" : ""}</p>` : `<p style="color:var(--warning)">No description.</p>`}
       <div class="row"><button class="btn sm primary" data-l="approve">Approve</button><button class="btn sm danger" data-l="reject">Reject</button></div></div>`).join("")
@@ -142,7 +144,7 @@ function mountTables(me: ApiUser) {
     path: "/admin/vehicles", empty: "No listings yet.", searchPlaceholder: "Make, model, VIN, stock no.",
     statuses: opts(["pending", "active", "reserved", "sold", "rejected", "draft"]),
     columns: [
-      { label: "", render: (v) => v.images?.[0] ? `<img class="thumb" src="${esc(v.images[0])}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="thumb"></span>` },
+      { label: "", render: (v) => v.images?.[0] ? `<img class="thumb" src="${esc(photoAt(v.images[0], 120))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="thumb"></span>` },
       { label: "Vehicle", cls: "primary-cell", render: (v) => `<strong>${esc(carName(v))}</strong><span>${esc([v.variant, v.fuel, `${(v.mileage ?? 0).toLocaleString("en-LK")} km`].filter(Boolean).join(" · "))}</span>` },
       { label: "Dealer", render: (v) => esc(v.vendor?.name ?? "—") },
       { label: "Price", cls: "num", render: (v) => lkr(v.price) },
